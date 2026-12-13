@@ -2158,7 +2158,7 @@ function drawSettings() {
       <div class="kv"><span>Accesso con</span><b>${esc(FBUSER ? FBUSER.email : '—')}</b></div>
       <label class="btn pri lg-file" style="margin-top:12px;text-align:center">Importa dati da file<input id="sImport" type="file" accept=".json,application/json" hidden></label>
       <p class="status" style="text-align:left;margin-top:6px">Scegli taccuino-dati.json (o un backup): i documenti con lo stesso nome vengono sostituiti.</p>
-      <div class="actions"><button type="button" class="btn sec" id="sExport">Scarica un backup</button><button type="button" class="btn sec" id="sLogout">Esci</button></div>`;
+      <div class="actions"><button type="button" class="btn sec" id="sExport">Esporta i dati</button><button type="button" class="btn sec" id="sLogout">Esci</button></div>`;
   }
   if (v === 'sync') {
     const st = syncState(), all = TX(), last = NEWS.reduce((m, e) => Math.max(m, e.created || 0), 0);
@@ -2221,7 +2221,7 @@ function bindSettings() {
   const el = $('set'), v = SET.view;
   $('sBack').onclick = () => { if (v === 'main') closeSettings(); else { SET = { view: v === 'catEdit' ? 'cats' : v === 'accNew' ? 'accs' : 'main' }; drawSettings(); } };
   if ($('sImport')) $('sImport').onchange = async () => { const f = $('sImport').files[0]; if (!f) return; toast('Importo…'); try { const n = await importData(db, JSON.parse(await f.text())); toast(`Importati ${n} documenti`); } catch (e) { toast(e && e.code === 'permission-denied' ? 'Permesso negato: controlla le regole su Firebase' : 'Import non riuscito: ' + ((e && (e.code || e.message)) || 'errore')); } };
-  if ($('sExport')) $('sExport').onclick = () => exportData().then(() => toast('Backup scaricato')).catch(() => toast('Non sono riuscito: riprova'));
+  if ($('sExport')) $('sExport').onclick = () => exportData().then(() => toast('Dati esportati')).catch(() => toast('Non sono riuscito: riprova'));
   if ($('sLogout')) $('sLogout').onclick = () => { closeSettings(); dropCache(); firebase.auth().signOut().then(() => location.reload()); };
   el.querySelectorAll('[data-rows]').forEach(b => b.onclick = () => { setRows(b.dataset.rows, true); drawSettings(); });
   el.querySelectorAll('[data-bx]').forEach(b => b.onclick = () => { setBx(b.dataset.bx, true); drawSettings(); });
@@ -2277,7 +2277,7 @@ $('searchBtn').onclick = () => { searchOpen = !searchOpen; if (!searchOpen) txFi
 $('fab').onclick = () => { if (!db) return toast('Accedi per salvare'); openSheet(null); };
 
 /* ================= aggiornamento automatico ================= */
-const APP_VER = '2026-11-11.2';
+const APP_VER = '2026-12-13.1';
 async function checkUpdate() {
   if (window.claude || location.protocol === 'file:') return;
   try { const r = await fetch(location.pathname + '?v=' + Date.now(), { cache: 'no-store' }); const t = await r.text(); const m = t.match(/const APP_VER = '([^']+)'/);
@@ -2334,8 +2334,13 @@ async function importData(d, obj) {
 }
 async function exportData() {
   const out = { v: 1, storico: {}, tx: {}, config: {} };
-  for (const c of ['storico', 'tx', 'config']) { const s = await db.collection(c).get(); s.docs.forEach(x => out[c][x.id] = x.data()); }
-  const a = document.createElement('a'); a.href = URL.createObjectURL(new Blob([JSON.stringify(out)], { type: 'application/json' })); a.download = `taccuino-backup-${iso(new Date())}.json`; a.click();
+  // dai dati già caricati: così il menu Condividi si apre subito (iPhone lo blocca se si aspetta la rete)
+  if (ready.h && ready.n && ready.c) { out.storico = JSON.parse(JSON.stringify(HIST)); NEWS.forEach(e => { const { id, src, hm, ...d } = e; out.tx[id] = d; }); out.config = { app: JSON.parse(JSON.stringify(CONF)) }; }
+  else for (const c of ['storico', 'tx', 'config']) { const s = await db.collection(c).get(); s.docs.forEach(x => out[c][x.id] = x.data()); }
+  const name = `taccuino-backup-${iso(new Date())}.json`, blob = new Blob([JSON.stringify(out)], { type: 'application/json' });
+  // su iPhone apre il menu Condividi: "Salva su Drive" → cartella Taccuino
+  try { const f = new File([blob], name, { type: 'application/json' }); if (navigator.canShare && navigator.canShare({ files: [f] })) { await navigator.share({ files: [f], title: name }); return; } } catch (e) { if (e && e.name === 'AbortError') return; }
+  const a = document.createElement('a'); a.href = URL.createObjectURL(blob); a.download = name; a.click();
 }
 
 /* ---------- copia locale dei dati: l'app si apre subito con gli ultimi dati visti ---------- */
