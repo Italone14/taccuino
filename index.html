@@ -980,6 +980,12 @@ html.dark body.light .pg-xb b.pos{color:#3ccf7f}
 .xtog .sw-t::after{content:'';position:absolute;top:3px;left:3px;width:22px;height:22px;border-radius:50%;background:#fff;box-shadow:0 1px 3px rgba(0,0,0,.25);transition:transform .2s}
 .xtog[aria-checked="true"] .sw-t{background:#e8a33d}.xtog[aria-checked="true"] .sw-t::after{transform:translateX(18px)}
 .xnote{font-size:12.5px;color:#b7791f;margin:10px 0 0}
+.xsc{display:flex;align-items:center;justify-content:space-between;gap:12px;padding:12px 0;border-bottom:1px solid var(--dash)}.xsc>span{font-size:16px}
+.xsc>div{display:flex;gap:6px;flex-wrap:wrap;justify-content:flex-end}
+.xsc-b{border:1px solid var(--dash);background:var(--card);color:var(--ink);border-radius:999px;padding:6px 12px;font:inherit;font-size:14px;cursor:pointer}
+.xsc-b[aria-pressed="true"]{background:#e05a8a;border-color:#e05a8a;color:#fff}
+.scbadge{font-style:normal;font-size:10.5px;font-weight:700;color:#c2416f;background:color-mix(in srgb,#e05a8a 16%,transparent);border-radius:6px;padding:1px 6px;margin-left:4px;vertical-align:1px}
+html.v2 .txe{top:calc(env(safe-area-inset-top,0px) + 6px)!important;box-shadow:0 0 0 100vmax var(--bg)!important}
 @media (prefers-reduced-motion:reduce){*{transition:none!important;animation:none!important}}
 </style>
 
@@ -1198,6 +1204,8 @@ let _cache = null; const TX = () => _cache || (_cache = allTx());
 const monthTx = key => { const [y, m] = key.split('-').map(Number), r = monthRange(y, m - 1, P.startDay || 1); return TX().filter(e => inRange(e, r)); };
 const periodTx = () => { const r = rangeOf(); return TX().filter(e => inRange(e, r) && accOk(e)); };
 // le spese straordinarie (e.x) restano nei saldi ma non contano in budget, salvadanaio e statistiche
+const ARTURO_SC = [['cibo', 'Cibo'], ['regalo', 'Regalo'], ['trasporto', 'Trasporto']];
+const scLabel = e => e && e.c === 'Arturo' && e.sc ? ((ARTURO_SC.find(x => x[0] === e.sc) || [])[1] || '') : '';
 const isSpend = e => e.t === 's' && e.c !== 'Investimenti' && !e.x;
 const sumBy = (xs, f) => xs.reduce((a, e) => a + f(e), 0);
 // a quale voce di budget va un movimento (categorie originali di Fleur + regole per le categorie miste)
@@ -1376,7 +1384,7 @@ function viewTx() {
     const sign = e.t === 's' ? '-' : e.t === 'e' ? '+' : '';
     const sub = e.t === 't' ? `${esc(e.a)} → ${esc(e.to)}` : esc(e.a);
     const accH = e.t === 't' ? `${accIcon(e.a, true)}<span>${esc(e.a)}</span><span class="fl-arr">→</span>${accIcon(e.to, true)}<span>${esc(e.to)}</span>` : `${accIcon(e.a, true)}<span>${esc(e.a)}</span>`;
-    h += `<div class="sw">${V2() ? `<span class="sw-act"><button type="button" class="sw-ed" data-ed="${esc(e.src === 'h' ? e.hm + '|' + e.i : e.id)}">Modifica</button><button type="button" class="sw-del" data-del="${esc(e.src === 'h' ? e.hm + '|' + e.i : e.id)}">Elimina</button></span>` : ''}<button class="tx fl" data-id="${esc(e.src === 'h' ? e.hm + '|' + e.i : e.id)}">${icon(e.c)}<span class="fl-l"><span class="nm">${esc(e.c)}${e.x ? ' <i class="xbadge">straordinaria</i>' : ''}</span>${e.n ? `<span class="fl-n">${esc(e.n)}</span>` : ''}</span><span class="fl-r"><span class="amt ${e.t === 'e' ? 'in' : ''}">${sign}${eur(e.v)}</span><span class="fl-acc">${accH}</span></span></button></div>`;
+    h += `<div class="sw">${V2() ? `<span class="sw-act"><button type="button" class="sw-ed" data-ed="${esc(e.src === 'h' ? e.hm + '|' + e.i : e.id)}">Modifica</button><button type="button" class="sw-del" data-del="${esc(e.src === 'h' ? e.hm + '|' + e.i : e.id)}">Elimina</button></span>` : ''}<button class="tx fl" data-id="${esc(e.src === 'h' ? e.hm + '|' + e.i : e.id)}">${icon(e.c)}<span class="fl-l"><span class="nm">${esc(e.c)}${scLabel(e) ? ` <i class="scbadge">${scLabel(e)}</i>` : ''}${e.x ? ' <i class="xbadge">straordinaria</i>' : ''}</span>${e.n ? `<span class="fl-n">${esc(e.n)}</span>` : ''}</span><span class="fl-r"><span class="amt ${e.t === 'e' ? 'in' : ''}">${sign}${eur(e.v)}</span><span class="fl-acc">${accH}</span></span></button></div>`;
   });
   if (lastDay) h += '</div>';
   if (xs.length > 400) h += `<div class="status">Mostro le prime 400 di ${xs.length}: affina la ricerca.</div>`;
@@ -1948,6 +1956,7 @@ function drawTxe() {
     <div class="xai"><span>✨</span><input id="xAi" type="text" enterkeyhint="go" autocomplete="off" placeholder="Scrivi o detta: 2,50 Trade Republic pranzo" value="${esc(S.ai || '')}"><button type="button" id="xMic" class="xmic" aria-label="Detta la spesa"><svg viewBox="0 0 24 24"><rect x="9" y="3" width="6" height="11" rx="3"/><path d="M5.5 11a6.5 6.5 0 0 0 13 0M12 17.5V21"/></svg></button><button type="button" id="xAiGo">Compila</button></div>
     <div class="bigamt num" id="xAmt">${fmtAmt(S.cents)}</div>
     <div class="xrows">${rows}${isSubTx() ? subRow() : txRow('rec', 'Ricorrente', (REC.find(r => r[0] === S.rec) || REC[0])[1])}
+      ${S.t === 's' && S.c === 'Arturo' ? `<div class="xsc"><span>Tipo</span><div>${ARTURO_SC.map(([k, l]) => `<button type="button" class="xsc-b" data-sc="${k}" aria-pressed="${S.sc === k}">${l}</button>`).join('')}</div></div>` : ''}
       ${S.t === 's' ? `<button type="button" class="xrow xtog" id="xX" role="switch" aria-checked="${!!S.x}"><span>Spesa straordinaria<small>Non conta in budget e statistiche</small></span><i class="sw-t"></i></button>` : ''}
       <textarea id="xNote" enterkeyhint="done" placeholder="${isSubTx() ? 'Nome dell\'abbonamento (es. Claude, iCloud)' : 'Note'}" rows="1">${esc(S.n || '')}</textarea>
       ${S.edit ? `<button type="button" class="xdel" id="xDel">Elimina transazione</button>` : ''}
@@ -1970,6 +1979,7 @@ function drawTxe() {
     [50, 200, 400, 700].forEach(ms => setTimeout(fit, ms)); if (window.visualViewport) { visualViewport.addEventListener('resize', fit); visualViewport.addEventListener('scroll', fit); n.addEventListener('blur', () => { visualViewport.removeEventListener('resize', fit); visualViewport.removeEventListener('scroll', fit); t.style.top = t.style.height = t.style.bottom = ''; }, { once: true }); } };
   $('xNote').onblur = () => setTimeout(() => { const t = $('txe'); if (t) t.classList.remove('typing'); }, 80);
   $('xClose').onclick = closeTxe;
+  document.querySelectorAll('#txe [data-sc]').forEach(b => b.onclick = () => { S.sc = S.sc === b.dataset.sc ? '' : b.dataset.sc; document.querySelectorAll('#txe [data-sc]').forEach(x => x.setAttribute('aria-pressed', String(x.dataset.sc === S.sc))); });
   if ($('xX')) $('xX').onclick = () => { S.x = !S.x; $('xX').setAttribute('aria-checked', String(S.x)); };
   $('xOk').onclick = saveTx;
   if ($('xDel')) $('xDel').onclick = ev => { const b = ev.currentTarget; if (b.dataset.sure !== '1') { b.dataset.sure = '1'; b.textContent = 'Tocca di nuovo per eliminare'; return; } removeTx(S); };
@@ -2018,6 +2028,8 @@ async function saveTx() {
   if (t === 's' && c === 'Abbonamenti' && S.sub) doc.sub = S.sub;
   if (t === 't') doc.to = S.to;
   if (t === 's' && S.x) doc.x = true;
+  if (t === 's' && c === 'Arturo' && S.sc) doc.sc = S.sc;
+  if (t === 's' && c === 'Cura personale' && Math.abs(doc.v - 9) < .005 && !doc.n) doc.n = 'Sopracciglia';
   if (S.rec) { doc.rec = S.rec; doc.genUntil = S.genUntil && S.d <= S.genUntil ? S.genUntil : S.d; }
   if (S.recOf) doc.recOf = S.recOf;
   if (S.src === 'h') doc.created = 0;
@@ -2277,7 +2289,7 @@ $('searchBtn').onclick = () => { searchOpen = !searchOpen; if (!searchOpen) txFi
 $('fab').onclick = () => { if (!db) return toast('Accedi per salvare'); openSheet(null); };
 
 /* ================= aggiornamento automatico ================= */
-const APP_VER = '2026-12-23.1';
+const APP_VER = '2026-12-23.2';
 async function checkUpdate() {
   if (window.claude || location.protocol === 'file:') return;
   try { const r = await fetch(location.pathname + '?v=' + Date.now(), { cache: 'no-store' }); const t = await r.text(); const m = t.match(/const APP_VER = '([^']+)'/);
@@ -2329,7 +2341,7 @@ async function maybeImport(d) {
 }
 async function importData(d, obj) {
   const ops = []; for (const c of ['storico', 'tx', 'config']) for (const [id, data] of Object.entries(obj[c] || {})) ops.push([c, id, data]);
-  for (let i = 0; i < ops.length; i += 400) { const b = d.batch(); ops.slice(i, i + 400).forEach(([c, id, data]) => b.set(d.doc(c + '/' + id), data)); await b.commit(); }
+  for (let i = 0; i < ops.length; i += 400) { const b = d.batch(); ops.slice(i, i + 400).forEach(([c, id, data]) => data === null ? b.delete(d.doc(c + '/' + id)) : b.set(d.doc(c + '/' + id), data)); await b.commit(); }
   return ops.length;
 }
 async function exportData() {
