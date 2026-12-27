@@ -986,6 +986,13 @@ html.dark body.light .pg-xb b.pos{color:#3ccf7f}
 .xsc-b[aria-pressed="true"]{background:#e05a8a;border-color:#e05a8a;color:#fff}
 .scbadge{font-style:normal;font-size:10.5px;font-weight:700;color:#c2416f;background:color-mix(in srgb,#e05a8a 16%,transparent);border-radius:6px;padding:1px 6px;margin-left:4px;vertical-align:1px}
 html.v2 .txe{top:calc(env(safe-area-inset-top,0px) + 6px)!important;box-shadow:0 0 0 100vmax var(--bg)!important}
+.tabbar{position:fixed}.tabbar>.pil,.r-tabs>.pil{position:absolute;left:0;top:0;border-radius:14px;background:color-mix(in srgb,var(--acc,#6b4eff) 13%,transparent);pointer-events:none;z-index:0}
+.tabbar .tab{position:relative;z-index:1}.tab[aria-current="page"]{background:none!important}
+.r-tabs{position:sticky}.r-tabs>.pil{border-radius:9px;background:#fff;box-shadow:0 1px 2px rgba(0,0,0,.1)}html.dark .r-tabs>.pil{background:#45464c}
+.r-tabs button{position:relative;z-index:1}.r-tabs button[aria-selected="true"]{background:none!important;box-shadow:none!important}
+#view{animation:none!important}
+.tap{transition:scale 0s,opacity 0s!important}
+.fab,.tab,.btn,.ib,.chip,.pnew,.ty,.r-chip,.pg-xb,[data-itab],[data-stab]{transition:scale .35s cubic-bezier(.22,1.6,.36,1),opacity .2s,background-color .2s,color .2s!important}
 @media (prefers-reduced-motion:reduce){*{transition:none!important;animation:none!important}}
 </style>
 
@@ -1821,8 +1828,34 @@ function render() {
   const v = $('view');
   if (render._t !== tab) { v.style.animation = 'none'; void v.offsetWidth; v.style.animation = ''; render._t = tab; }
   v.innerHTML = tab === 'home' ? viewHome() : tab === 'tx' ? viewTx() : tab === 'conti' ? viewConti() : viewInsight();
-  bind();
+  bind(); onda();
 }
+/* ---------- movimenti stile Second Brain ---------- */
+const MOLLA = 'cubic-bezier(.22,1.18,.36,1)', MELA = 'cubic-bezier(.32,.72,0,1)', fermo = () => matchMedia('(prefers-reduced-motion: reduce)').matches;
+let ondaK = null, ondaM = null; const pilP = new Map();
+function pillola(box, sel, key) {
+  if (!box) return; const b = box.querySelector(sel); let p = box.querySelector(':scope > .pil');
+  if (!b) { if (p) p.remove(); return; }
+  if (!p) { p = document.createElement('i'); p.className = 'pil'; box.prepend(p); }
+  const n = [b.offsetLeft, b.offsetTop, b.offsetWidth, b.offsetHeight], o = pilP.get(key);
+  Object.assign(p.style, { width: n[2] + 'px', height: n[3] + 'px', transform: `translate(${n[0]}px,${n[1]}px)` });
+  if (o && !fermo() && (o[0] !== n[0] || o[1] !== n[1])) p.animate([{ transform: `translate(${o[0]}px,${o[1]}px)`, width: o[2] + 'px' }, { transform: `translate(${n[0]}px,${n[1]}px)`, width: n[2] + 'px' }], { duration: 460, easing: MOLLA });
+  pilP.set(key, n);
+}
+function onda() {
+  pillola($('tabbar'), '.tab[aria-current="page"]', 'nav');
+  pillola(document.querySelector('#view .r-tabs'), 'button[aria-selected="true"]', 'rt');
+  const k = tab + '|' + (tab === 'insight' ? iTab + (iTab === 'stat' ? sTab : '') : ''), m = curKey();
+  const nuova = k !== ondaK, lato = nuova || ondaM === null || m === ondaM ? 0 : m > ondaM ? 1 : -1;
+  ondaK = k; ondaM = m; if ((!nuova && !lato) || fermo()) return;
+  const v = $('view'); let E = [...v.children];
+  E = E.flatMap(x => x.getBoundingClientRect().height > innerHeight * .6 && x.children.length > 1 ? [...x.children] : [x]);
+  E = E.filter(x => { const c = x.getBoundingClientRect(); return c.height && c.top < innerHeight && c.bottom > 0; }).slice(0, 16);
+  E.forEach((x, i) => x.animate([{ transform: lato ? `translateX(${lato * 56}px)` : 'translateY(40px) scale(.96)', opacity: 0 }, { transform: 'none', opacity: 1 }], { duration: lato ? 460 : 600, delay: (lato ? 0 : 20) + i * (lato ? 28 : 50), easing: MOLLA, fill: 'backwards' }));
+}
+addEventListener('resize', () => { pilP.clear(); pillola($('tabbar'), '.tab[aria-current="page"]', 'nav'); });
+/* i fogli salgono dal basso, come in Second Brain */
+new MutationObserver(() => { const sh = $('sheet'); if (sh && !sh.hidden && !fermo()) sh.animate([{ transform: 'translateY(100%)' }, { transform: 'none' }], { duration: 480, easing: MELA }); }).observe(document.getElementById('sheet') || document.body, { attributes: true, attributeFilter: ['hidden'] });
 
 function bind() {
   const v = $('view');
@@ -2289,7 +2322,7 @@ $('searchBtn').onclick = () => { searchOpen = !searchOpen; if (!searchOpen) txFi
 $('fab').onclick = () => { if (!db) return toast('Accedi per salvare'); openSheet(null); };
 
 /* ================= aggiornamento automatico ================= */
-const APP_VER = '2026-12-23.2';
+const APP_VER = '2026-12-27.1';
 async function checkUpdate() {
   if (window.claude || location.protocol === 'file:') return;
   try { const r = await fetch(location.pathname + '?v=' + Date.now(), { cache: 'no-store' }); const t = await r.text(); const m = t.match(/const APP_VER = '([^']+)'/);
