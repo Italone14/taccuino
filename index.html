@@ -999,7 +999,7 @@ html.v2 .txe{top:calc(env(safe-area-inset-top,0px) + 6px)!important;box-shadow:0
 .fab,.tab,.btn,.ib,.chip,.pnew,.ty,.r-chip,.pg-xb,[data-itab],[data-stab]{transition:scale .35s cubic-bezier(.22,1.6,.36,1),opacity .2s,background-color .2s,color .2s!important}
 @media (prefers-reduced-motion:reduce){*{transition:none!important;animation:none!important}}
 /* ================= GRAFICA PASTELLO (28 dic 2026) ================= */
-:root{--giallo:#f6dc72;--rosa:#f5bcdd;--verde:#a3b86c;--azz:#bacfee;--nero:#171614;--ent:#25703a;--usc:#a82c19;--dap:#4d4a42;--inv:#53632a;--sans:Outfit,-apple-system,"SF Pro Text",system-ui,sans-serif}
+:root{--giallo:#f6dc72;--rosa:#f5bcdd;--verde:#a3b86c;--azz:#bacfee;--nero:#171614;--ent:#25703a;--usc:#a82c19;--dap:#6b49b8;--inv:#53632a;--sans:Outfit,-apple-system,"SF Pro Text",system-ui,sans-serif}
 html:not(.dark) body,html:not(.dark) body.light{--bg:#faf5e5;--bg-2:#f0e9d5;--card:#fffdf6;--ink:#171614;--ink-2:#3f3b31;--muted:#6b6557;--dash:#e6dec8;--dl:#e0d7be;--press:#efe7d2;--good:#25703a;--bad:#a82c19;--warn:#8a5a00;--c-green:#25703a;--c-coral:#a82c19;--c-violet:#171614;--acc:#171614;--pink:#8aa24d;--t-teal:#fffdf6;--t-amber:#fdf0c4;--c-teal:#6f8a35;--c-amber:#b8860b;--shadow:none;background:#faf5e5!important;color:#171614}
 html:not(.dark){background:#faf5e5!important}
 html:not(.dark) body .topbar{background:#faf5e5!important}
@@ -1036,7 +1036,7 @@ main#view{padding-bottom:calc(env(safe-area-inset-bottom,0px) + 140px)!important
 .px-tre svg{width:16px;height:16px;fill:none;stroke:currentColor;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round;flex:none}
 .px-tre b{display:block;font-size:20px;margin-top:2px;white-space:nowrap}
 .px-tre .e{color:var(--ent)!important}.px-tre .u{color:var(--usc)!important}.px-tre .d{color:var(--dap)!important}
-html.dark .px{--ent:#7fd09a;--usc:#ff8a78;--dap:#d6d2c6;--inv:#c3d68f}html.dark .px-hero{--usc:#a82c19}
+html.dark .px{--ent:#7fd09a;--usc:#ff8a78;--dap:#c4aef5;--inv:#c3d68f}html.dark .px-hero{--usc:#a82c19}
 .px-lin{display:flex;gap:4px;height:16px;margin:0 0 8px}
 .px-lin i{min-width:16px;border-radius:9px;transition:opacity .25s}
 .px-lin i.sp{opacity:.3}
@@ -1212,6 +1212,12 @@ html.dark .px-st p{background:#2a2a2e}html.dark .checkrow,html.dark .chk{backgro
 /* data, filtro e cerca restano fermi in alto mentre scorri */
 #topbar.topbar,#contiTitle{position:sticky!important;top:0!important;z-index:25;background:var(--bg)!important;box-shadow:0 0 0 100vmax var(--bg)!important;clip-path:inset(0 -100vmax)!important}
 #topbar.topbar{padding-bottom:8px!important}#contiTitle{padding-bottom:10px}
+
+/* storico: logo del conto sull'icona */
+.st-ic{position:relative;display:block;width:44px;height:44px}
+.st-lg{position:absolute;right:-6px;bottom:-5px;border-radius:50%;border:2.5px solid var(--card);line-height:0;background:var(--card)}
+html .st-g .st .st-lg .ico,html.dark body .st-g .st .st-lg .ico{width:21px!important;height:21px!important;border-radius:50%!important}
+html .st-g .st .st-lg .ico svg{width:13px!important;height:13px!important}html .st-g .st .st-lg .ico.full :is(svg,img){width:100%!important;height:100%!important}html .st-g .st .st-lg .em{font-size:12px!important}
 </style>
 
 <svg width="0" height="0" style="position:absolute" aria-hidden="true">
@@ -1584,7 +1590,7 @@ function viewBase(xs, inc, sp) {
   const riga = (n, v, c, col, l, w) => `<div class="px-st"><div style="color:var(${c})"><span>${n}</span><b>${eur0(v).replace(/^-/, '−')}</b></div><p>${w > .05 ? `<i style="margin-left:${Math.max(0, Math.min(l, 97)).toFixed(1)}%;width:${w.toFixed(1)}%;background:${col}"></i>` : ''}</p></div>`;
   const da = p(sp), wi = p(G.i);
   return `<div class="px"><section class="px-card"><h2>I soldi di ${ML[cur.m]}</h2>
-    ${riga('Entrate', inc, '--ent', '#5fa673', 0, p(inc))}${riga('Uscite', sp, '--usc', '#d4695a', 0, da)}${riga('Messi da parte', dp, dp < -.5 ? '--usc' : '--dap', '#aaa595', da, dp > 0 ? p(dp) : 0)}${riga(G.i <= dp + .005 ? 'di cui investiti' : 'Investiti', G.i, '--inv', 'var(--verde)', Math.min(da, 100 - wi), wi)}
+    ${riga('Entrate', inc, '--ent', '#5fa673', 0, p(inc))}${riga('Uscite', sp, '--usc', '#d4695a', 0, da)}${riga('Messi da parte', dp, dp < -.5 ? '--usc' : '--dap', '#a58be0', da, dp > 0 ? p(dp) : 0)}${riga(G.i <= dp + .005 ? 'di cui investiti' : 'Investiti', G.i, '--inv', 'var(--verde)', Math.min(da, 100 - wi), wi)}
     ${G.i > dp + .005 ? `<p style="font-size:14px;color:var(--muted);margin:12px 0 0">Hai investito più di quanto hai messo da parte: la differenza viene dai soldi che avevi già sui conti.</p>` : ''}</section>
     <section class="px-card"><h2>Come si dividono</h2>${lineette(G)}${riquadri(G)}</section></div>`;
 }
@@ -1628,8 +1634,10 @@ function viewTx() {
   const chkD = CONF.checked && CONF.checked.d; let chkShown = false;
   const idOf = e => esc(e.src === 'h' ? e.hm + '|' + e.i : e.id), oggi = new Date();
   const nomeG = d => { const x = D(d); const w = WD[x.getDay()], m = P.mode === 'month' && !q ? '' : ' ' + ML[x.getMonth()] + (x.getFullYear() === oggi.getFullYear() ? '' : ' ' + x.getFullYear()); return w[0].toUpperCase() + w.slice(1) + ' ' + x.getDate() + m + (d === iso(oggi) ? ' <small>(oggi)</small>' : ''); };
+  // logo del conto sull'angolo dell'icona; nei trasferimenti i conti sono già nel nome
+  const icC = (e, a) => a ? `<span class="st-ic">${icon(e.c)}<span class="st-lg" role="img" aria-label="${esc(a)}">${accIcon(a, true)}</span></span>` : icon(e.c);
   const riga = e => { const tr = e.t === 't', nome = tr ? `${esc(e.a)} → ${esc(e.to)}` : esc(e.c), sub = e.n || '';
-    return `<div class="sw"><span class="sw-act"><button type="button" class="sw-ed" data-ed="${idOf(e)}">Modifica</button><button type="button" class="sw-del" data-del="${idOf(e)}">Elimina</button></span><button class="tx st" data-id="${idOf(e)}">${icon(tr ? 'Trasferimento' : e.c)}<span class="st-n"><span>${nome}${scLabel(e) ? ` <i class="scbadge">${scLabel(e)}</i>` : ''}${e.x ? ' <i class="xbadge">straordinaria</i>' : ''}</span>${sub ? `<small>${esc(sub)}</small>` : ''}</span><b class="${e.t === 'e' ? 'in' : ''}">${e.t === 'e' ? '+' : ''}${eurS(e.v)}</b></button></div>`; };
+    return `<div class="sw"><span class="sw-act"><button type="button" class="sw-ed" data-ed="${idOf(e)}">Modifica</button><button type="button" class="sw-del" data-del="${idOf(e)}">Elimina</button></span><button class="tx st" data-id="${idOf(e)}">${tr ? icon('Trasferimento') : icC(e, e.a)}<span class="st-n"><span>${nome}${scLabel(e) ? ` <i class="scbadge">${scLabel(e)}</i>` : ''}${e.x ? ' <i class="xbadge">straordinaria</i>' : ''}</span>${sub ? `<small>${esc(sub)}</small>` : ''}</span><b class="${e.t === 'e' ? 'in' : ''}">${e.t === 'e' ? '+' : ''}${eurS(e.v)}</b></button></div>`; };
   const giorni = []; xs.slice(0, 400).forEach(e => { const g = giorni[giorni.length - 1]; if (g && g.d === e.d) g.l.push(e); else giorni.push({ d: e.d, l: [e] }); });
   // stesso giorno, stessa categoria e stessa nota: una riga sola che si apre
   giorni.forEach(({ d, l }) => {
@@ -1637,7 +1645,7 @@ function viewTx() {
     const sciolti = q || txFilter.type === 't', tr = sciolti ? [] : l.filter(e => e.t === 't'), ug = new Map();
     l.forEach(e => { if (tr.includes(e)) return; const k = e.n && !q && e.t !== 't' ? [e.t, e.c, e.n.trim().toLowerCase(), !!e.x].join('|') : 'u' + ug.size; (ug.get(k) || ug.set(k, []).get(k)).push(e); });
     const corpo = [...ug.entries()].map(([k, L]) => { if (L.length === 1) return riga(L[0]); const e = L[0], id = d + k, on = stOpen.has(id);
-      return `<button type="button" class="st st-u" data-apri="${esc(id)}" aria-expanded="${on}">${icon(e.c)}<span class="st-n"><span>${esc(e.c)}</span><small>${esc(e.n)} · ${L.length} volte</small></span><b class="${e.t === 'e' ? 'in' : ''}">${e.t === 'e' ? '+' : ''}${eurS(sumBy(L, x => x.v))}</b></button><div class="st-in"${on ? '' : ' hidden'}>${L.map(riga).join('')}</div>`; }).join('');
+      return `<button type="button" class="st st-u" data-apri="${esc(id)}" aria-expanded="${on}">${icC(e, L.every(x => x.a === e.a) ? e.a : '')}<span class="st-n"><span>${esc(e.c)}</span><small>${esc(e.n)} · ${L.length} volte</small></span><b class="${e.t === 'e' ? 'in' : ''}">${e.t === 'e' ? '+' : ''}${eurS(sumBy(L, x => x.v))}</b></button><div class="st-in"${on ? '' : ' hidden'}>${L.map(riga).join('')}</div>`; }).join('');
     const idT = d + 't', onT = stOpen.has(idT);
     h += `<section class="st-g"><h2>${nomeG(d)}</h2>${corpo}${tr.length ? `<button type="button" class="st-t" data-apri="${idT}" aria-expanded="${onT}"><span>${tr.length === 1 ? '1 trasferimento' : tr.length + ' trasferimenti'}</span><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 9l6 6 6-6"/></svg></button><div class="st-in"${onT ? '' : ' hidden'}>${tr.map(riga).join('')}</div>` : ''}</section>`;
   });
@@ -2519,7 +2527,7 @@ $('searchBtn').onclick = () => { searchOpen = !searchOpen; if (!searchOpen) txFi
 $('fab').onclick = () => { if (!db) return toast('Accedi per salvare'); openSheet(null); };
 
 /* ================= aggiornamento automatico ================= */
-const APP_VER = '2026-12-28.8';
+const APP_VER = '2026-12-28.9';
 async function checkUpdate() {
   if (window.claude || location.protocol === 'file:') return;
   try { const r = await fetch(location.pathname + '?v=' + Date.now(), { cache: 'no-store' }); const t = await r.text(); const m = t.match(/const APP_VER = '([^']+)'/);
