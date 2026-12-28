@@ -1156,6 +1156,7 @@ html.dark .mid :is(.ms,.mg button,.ma button,.md input){background:var(--bg-2)}
 .px-r .ico{width:30px!important;height:30px!important}.px-r .ico svg{width:17px!important;height:17px!important}.px-r>b{font-weight:400;white-space:nowrap}.px-r small{display:inline;margin-left:6px;font-size:13.5px;color:var(--muted)}
 /* storico: una scheda per giorno, senza somme */
 .st-g{background:var(--card);border-radius:27px;padding:10px 16px 10px;margin-top:14px;zoom:1}
+.st-g h2 small{font-size:16px;font-weight:400;color:var(--muted)}
 .st-g h2{font-size:20px;font-weight:500;margin:4px 0 4px}
 .st-g .st,html.v2 .st-g .sw .tx.st{display:grid!important;grid-template-columns:44px minmax(0,1fr) auto!important;gap:0 13px!important;align-items:center!important;width:100%;min-height:62px;padding:8px 0!important;border:0!important;background:var(--card)!important;color:var(--ink);font:inherit;text-align:left;cursor:pointer}
 .st-g .tx.st::after{display:none!important}
@@ -1588,8 +1589,8 @@ function viewTx() {
   else if (txFilter.cat || txFilter.type || P.acc || P.mode !== 'month') { const sp = sumBy(xs.filter(e => e.t === 's'), e => e.v), en = sumBy(xs.filter(e => e.t === 'e'), e => e.v); h += `<div class="status" style="margin-top:12px">${xs.length} movimenti${sp ? ` · spese ${eur(sp)}` : ''}${en ? ` · entrate ${eur(en)}` : ''}</div>`; }
   if (!xs.length) return h + '<div class="empty" style="margin-top:20px">Nessuna transazione.</div>';
   const chkD = CONF.checked && CONF.checked.d; let chkShown = false;
-  const idOf = e => esc(e.src === 'h' ? e.hm + '|' + e.i : e.id), oggi = new Date(), ieri = new Date(); ieri.setDate(ieri.getDate() - 1);
-  const nomeG = d => { const x = D(d); if (d === iso(oggi)) return 'Oggi'; if (d === iso(ieri)) return 'Ieri'; const w = WD[x.getDay()], m = P.mode === 'month' && !q ? '' : ' ' + ML[x.getMonth()] + (x.getFullYear() === oggi.getFullYear() ? '' : ' ' + x.getFullYear()); return w[0].toUpperCase() + w.slice(1) + ' ' + x.getDate() + m; };
+  const idOf = e => esc(e.src === 'h' ? e.hm + '|' + e.i : e.id), oggi = new Date();
+  const nomeG = d => { const x = D(d); const w = WD[x.getDay()], m = P.mode === 'month' && !q ? '' : ' ' + ML[x.getMonth()] + (x.getFullYear() === oggi.getFullYear() ? '' : ' ' + x.getFullYear()); return w[0].toUpperCase() + w.slice(1) + ' ' + x.getDate() + m + (d === iso(oggi) ? ' <small>(oggi)</small>' : ''); };
   const riga = e => { const tr = e.t === 't', nome = tr ? `${esc(e.a)} → ${esc(e.to)}` : esc(e.c), sub = e.n || (tr ? '' : e.a);
     return `<div class="sw"><span class="sw-act"><button type="button" class="sw-ed" data-ed="${idOf(e)}">Modifica</button><button type="button" class="sw-del" data-del="${idOf(e)}">Elimina</button></span><button class="tx st" data-id="${idOf(e)}">${icon(tr ? 'Trasferimento' : e.c)}<span class="st-n"><span>${nome}${scLabel(e) ? ` <i class="scbadge">${scLabel(e)}</i>` : ''}${e.x ? ' <i class="xbadge">straordinaria</i>' : ''}</span>${sub ? `<small>${esc(sub)}</small>` : ''}</span><b class="${e.t === 'e' ? 'in' : ''}">${e.t === 'e' ? '+' : ''}${eurS(e.v)}</b></button></div>`; };
   const giorni = []; xs.slice(0, 400).forEach(e => { const g = giorni[giorni.length - 1]; if (g && g.d === e.d) g.l.push(e); else giorni.push({ d: e.d, l: [e] }); });
@@ -2481,7 +2482,7 @@ $('searchBtn').onclick = () => { searchOpen = !searchOpen; if (!searchOpen) txFi
 $('fab').onclick = () => { if (!db) return toast('Accedi per salvare'); openSheet(null); };
 
 /* ================= aggiornamento automatico ================= */
-const APP_VER = '2026-12-28.5';
+const APP_VER = '2026-12-28.6';
 async function checkUpdate() {
   if (window.claude || location.protocol === 'file:') return;
   try { const r = await fetch(location.pathname + '?v=' + Date.now(), { cache: 'no-store' }); const t = await r.text(); const m = t.match(/const APP_VER = '([^']+)'/);
