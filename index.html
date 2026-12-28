@@ -1112,7 +1112,7 @@ html.dark.v2 .ty[data-t="s"][aria-pressed="true"],html.dark .xai button:not(.xmi
 
 /* menu simmetrico: il + sta esattamente al centro */
 html .tabbar,html.dark body .tabbar,html.dark body:not(.light) .tabbar,html.dark body.light .tabbar{grid-template-columns:minmax(0,1fr) minmax(0,1fr) 78px minmax(0,1fr) minmax(0,1fr)!important}
-html .fab,html.v2 .fab{translate:none!important}
+html .fab,html.v2 .fab{translate:none!important;left:50%!important;right:auto!important;margin:0 0 0 -33px!important}
 html .tabbar .tab,html.v2 .tabbar .tab{font-size:12px!important}
 /* nuova spesa: X e conferma grandi */
 .txe .xtop{grid-template-columns:60px 1fr 60px;padding:8px 0 10px}
@@ -1155,7 +1155,7 @@ html.dark .txe .xsi.att{background:#3a4a3d!important;color:#93ad97!important}
 <nav class="tabbar" id="tabbar">
   <button class="tab" data-tab="home"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="2.2"/><circle cx="12" cy="6.5" r="3"/><circle cx="12" cy="17.5" r="3"/><circle cx="6.5" cy="9.3" r="3"/><circle cx="17.5" cy="9.3" r="3"/><circle cx="6.5" cy="14.7" r="3"/><circle cx="17.5" cy="14.7" r="3"/></svg>Home</button>
   <button class="tab" data-tab="insight"><svg viewBox="0 0 24 24"><path d="M12 3a9 9 0 1 1-8.5 6"/><path d="M12 3v4"/></svg>Approfondimenti</button>
-  <button class="tab" data-tab="tx"><svg viewBox="0 0 24 24"><path d="M6 3h12v18l-3-2-3 2-3-2-3 2z"/><path d="M9 8h6M9 12h6M9 16h3"/></svg>Transazioni</button>
+  <button class="tab" data-tab="tx"><svg viewBox="0 0 24 24"><path d="M6 3h12v18l-3-2-3 2-3-2-3 2z"/><path d="M9 8h6M9 12h6M9 16h3"/></svg>Storico</button>
   <button class="tab" data-tab="conti"><svg viewBox="0 0 24 24"><path d="M3 10l9-6 9 6"/><path d="M5 10v8M9.5 10v8M14.5 10v8M19 10v8M3 20h18"/></svg>Conti</button>
 </nav>
 
@@ -2424,7 +2424,7 @@ $('searchBtn').onclick = () => { searchOpen = !searchOpen; if (!searchOpen) txFi
 $('fab').onclick = () => { if (!db) return toast('Accedi per salvare'); openSheet(null); };
 
 /* ================= aggiornamento automatico ================= */
-const APP_VER = '2026-12-28.2';
+const APP_VER = '2026-12-28.3';
 async function checkUpdate() {
   if (window.claude || location.protocol === 'file:') return;
   try { const r = await fetch(location.pathname + '?v=' + Date.now(), { cache: 'no-store' }); const t = await r.text(); const m = t.match(/const APP_VER = '([^']+)'/);
