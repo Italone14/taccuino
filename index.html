@@ -1126,6 +1126,29 @@ html.dark .txe .xsi.att{background:#3a4a3d!important;color:#93ad97!important}
 .txe .xaltro{color:var(--muted);border-bottom:0}
 .txe .xrow{min-height:56px}
 .px .px-altre{display:block;width:100%;height:48px;margin-top:8px;border-radius:24px;background:var(--card);text-align:center;font-size:16px;font-weight:500}
+
+/* cima piena: niente contenuti che scorrono sfumati sotto l'ora */
+#cima{position:fixed;top:0;left:0;right:0;height:max(env(safe-area-inset-top,0px),8px);background-color:var(--bg);z-index:30;pointer-events:none}
+.k-eye{position:absolute;right:10px;top:8px;width:48px;height:48px;border:0;background:none;color:#3c4556;display:grid;place-items:center;cursor:pointer}
+.k-eye svg{width:24px;height:24px;fill:none;stroke:currentColor;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}.nw{position:relative}
+/* foglio al centro: periodo e filtro, come in Spicci */
+.sheet.mid{zoom:1;top:0;bottom:0;left:14px;right:14px;margin:auto;width:auto;max-width:440px;height:fit-content;max-height:86%;border-radius:28px;padding:16px;box-shadow:0 20px 60px -20px rgba(0,0,0,.4)}
+.sheet.mid button{font:inherit;color:inherit;border:0;background:none;cursor:pointer;padding:0}
+.mid .mh{display:flex;align-items:center;justify-content:space-between;margin-bottom:10px;padding-left:4px}.mid .mh h2{font-size:21px;font-weight:500;margin:0}
+.mid .mx{width:46px;height:46px;border-radius:50%;display:grid;place-items:center;background:var(--bg-2)!important}.mid svg.l{width:22px;height:22px;fill:none;stroke:currentColor;stroke-width:2.2;stroke-linecap:round;stroke-linejoin:round}
+.mid .ms{display:grid;grid-auto-flow:column;grid-auto-columns:1fr;gap:4px;background:var(--card);border-radius:99px;padding:4px}.mid .ms button{height:46px;border-radius:99px;font-size:16px}
+.mid .ms button[aria-pressed="true"],.mid .mg button[aria-pressed="true"],.mid .ma button[aria-pressed="true"]{background:#171614!important;color:#fff!important}
+html.dark .mid .ms button[aria-pressed="true"],html.dark .mid .mg button[aria-pressed="true"],html.dark .mid .ma button[aria-pressed="true"]{background:#f5bcdd!important;color:#171614!important}
+.mid .my{display:grid;grid-template-columns:48px 1fr 48px;align-items:center;margin-top:8px}.mid .my b{text-align:center;font-size:19px;font-weight:500}.mid .my button{height:48px;display:grid;place-items:center}
+.mid button:disabled{opacity:.3}
+html.dark .mid :is(.ms,.mg button,.ma button,.md input){background:var(--bg-2)}
+.mid .mg{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin-top:6px}.mid .mg button{height:52px;border-radius:16px;background:var(--card);font-size:17px}
+.mid .ma{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px;margin-top:10px}
+.mid .ma button{display:flex;align-items:center;gap:9px;min-height:54px;border-radius:18px;background:var(--card);padding:6px 10px;font-size:15px;line-height:1.15;text-align:left;overflow-wrap:anywhere}
+.mid .ma .ico{width:32px!important;height:32px!important;flex:none}.mid .ma .largo{grid-column:1/-1;justify-content:center;font-size:16px}
+.mid .ml{display:block;width:100%;height:46px;margin-top:8px!important;font-size:15px;color:var(--muted)!important;text-align:center}
+.mid .md{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-top:12px}.mid .md label{min-width:0;font-size:14px;color:var(--muted)}.mid .md input{display:block;width:100%;box-sizing:border-box;min-width:0;height:50px;margin-top:4px;border:0;border-radius:16px;background:var(--card);color:var(--ink);font:inherit;font-size:16px;padding:0 10px}
+.mid .mk{width:100%;height:52px;border-radius:26px;margin-top:10px!important;background:#171614!important;color:#fff!important;font-size:17px!important;font-weight:500!important}html.dark .mid .mk{background:#f5bcdd!important;color:#171614!important}
 </style>
 
 <svg width="0" height="0" style="position:absolute" aria-hidden="true">
@@ -1137,6 +1160,7 @@ html.dark .txe .xsi.att{background:#3a4a3d!important;color:#93ad97!important}
   </defs>
 </svg>
 
+<div id="cima" aria-hidden="true"></div>
 <div class="wrap" id="app">
   <header class="topbar" id="topbar">
     <button class="ib" id="filterBtn" aria-label="Filtri"><svg viewBox="0 0 24 24"><path d="M4 6h16M7 12h10M10 18h4"/></svg></button>
@@ -1280,7 +1304,7 @@ const ML = ['gennaio','febbraio','marzo','aprile','maggio','giugno','luglio','ag
 const WD = ['domenica','lunedì','martedì','mercoledì','giovedì','venerdì','sabato'];
 const MS = ['gen','feb','mar','apr','mag','giu','lug','ago','set','ott','nov','dic'];
 const now = new Date();
-let iTab = 'base', hSel = null, hTutte = false, sTab = 'risparmio';
+let iTab = 'base', hSel = null, sTab = 'risparmio';
 let tab = 'home', cur = { y: now.getFullYear(), m: now.getMonth() };
 let P = { mode: 'month', anchor: '', from: '', to: '', startDay: 1, acc: null };
 try { const sd = parseInt(localStorage.getItem('tac-startDay'), 10); if (sd >= 1 && sd <= 28) P.startDay = sd; } catch (e) {}
@@ -1476,20 +1500,18 @@ function lineette(G, sel) { const L = GRUPPI.filter(([k]) => G[k] > .005); retur
 function riquadri(G, sel, tocco) { return `<div class="px-box">${GRUPPI.map(([k, n]) => tocco ? `<button type="button" class="${k}" data-hsel="${k}" aria-pressed="${sel === k}"><span>${n}</span><b>${eur0(G[k])}</b></button>` : `<div class="${k}"><span>${n}</span><b>${eur0(G[k])}</b></div>`).join('')}</div>`; }
 function viewHome() {
   const xs = periodTx(), inc = sumBy(xs.filter(e => e.t === 'e'), e => e.v), sp = sumBy(xs.filter(isSpend), e => e.v), G = sommeGruppi(xs), dp = inc - sp;
-  const accs = balances(), saldo = P.acc ? (accs.find(a => a.name === P.acc) || { v: 0 }).v : sumBy(accs, a => a.v);
   const conBudget = P.mode === 'month' && !P.acc, B = budgetState(curKey());
-  const big = conBudget ? B.left : saldo, bigT = conBudget ? eur0(big) : money0(big);
+  const big = conBudget ? B.left : P.acc ? sp : dp, bigT = eur0(big);
   const voci = {}; xs.forEach(e => { if (!isSpend(e) && !isInvesto(e)) return; if (hSel && gruppoDi(e) !== hSel) return; const k = voceDi(e); voci[k] = (voci[k] || 0) + e.v; });
   const righe = Object.entries(voci).sort((a, b) => b[1] - a[1]);
   const lim = k => { if (hSel !== 'v' || !conBudget || k[0] !== 'v') return ''; const v = VAR().find(x => x.k === k.slice(2)); return v ? `<small>su ${eur0(v.limit + extraShare(B, v))}</small>` : ''; };
   return `<div class="px">
-  <div class="px-hero"><button type="button" id="goBudget"${conBudget ? '' : ' data-no="1"'}><span>${conBudget ? 'Ti restano' : P.acc ? 'Saldo ' + esc(P.acc) : 'Saldo'}</span><b class="${big < -.5 ? 'neg' : ''}">${bigT.replace(/^-/, '−')}</b></button>
-    <button type="button" class="px-eye" id="eyeBtn" aria-label="${hidePref() ? 'Mostra il saldo' : 'Nascondi il saldo'}">${conBudget && !hidePref() ? `<span>Saldo ${eur0(saldo)}</span>` : ''}${hidePref() ? EYE_OFF : EYE}</button></div>
+  <div class="px-hero"><button type="button" id="goBudget"${conBudget ? '' : ' data-no="1"'}><span>${conBudget ? 'Ti restano' : P.acc ? 'Usciti da ' + esc(P.acc) : 'Messi da parte'}</span><b class="${big < -.5 ? 'neg' : ''}">${bigT.replace(/^-/, '−')}</b></button></div>
   ${P.acc ? `<div class="chips" style="justify-content:center;margin-top:12px"><button class="chip x" aria-pressed="true" data-clear="acc" style="background:#171614;color:#fff;padding:0 16px">${esc(P.acc)}</button></div>` : ''}
   <div class="px-tre"><button type="button" class="e" data-vai="e"><span>${PXI.e}Entrate</span><b>${eur0(inc)}</b></button><button type="button" class="u" data-vai="s"><span>${PXI.u}Uscite</span><b>${eur0(sp)}</b></button><button type="button" class="d" data-vai="base"><span>${PXI.d}Da parte</span><b>${eur0(dp).replace(/^-/, '−')}</b></button></div>
   ${lineette(G, hSel)}${riquadri(G, hSel, true)}
   <h2>${hSel ? GRUPPI.find(g => g[0] === hSel)[1] : 'Dove sono andati'}</h2>
-  ${righe.length ? (hTutte || righe.length <= 7 ? righe : righe.slice(0, 6)).map(([k, v]) => { const o = voceInfo(k); return `<button type="button" class="px-row" data-lista="${esc(k)}">${icon(o.ic)}<span>${esc(o.name)}${lim(k)}</span><b>${eurS(v)}</b></button>`; }).join('') + (righe.length > 7 ? `<button type="button" class="px-altre" id="hTutte">${hTutte ? 'Mostra meno' : `Mostra tutte (${righe.length})`}</button>` : '') : `<p class="px-vuoto">${hSel === 'i' ? 'Nessun investimento in questo periodo.' : 'Ancora nessuna spesa in questo periodo.'}</p>`}
+  ${righe.length ? righe.map(([k, v]) => { const o = voceInfo(k); return `<button type="button" class="px-row" data-lista="${esc(k)}">${icon(o.ic)}<span>${esc(o.name)}${lim(k)}</span><b>${eurS(v)}</b></button>`; }).join('') : `<p class="px-vuoto">${hSel === 'i' ? 'Nessun investimento in questo periodo.' : 'Ancora nessuna spesa in questo periodo.'}</p>`}
   </div>
   <div style="margin-top:18px">${checkRow()}</div>`;
 }
@@ -1581,18 +1603,18 @@ function viewConti() {
   const isInv = a => accKind(a.name)[1] === 'Investimenti';
   const inv = sumBy(accs.filter(isInv), a => a.v), liq = sumBy(accs.filter(a => !isInv(a) && a.v > 0), a => a.v), debt = sumBy(accs.filter(a => !isInv(a) && a.v < 0), a => -a.v);
   const row = a => { const [em, kind, col] = accKind(a.name); const sub = a.unknown ? '<span class="warn">saldo da inserire</span>' : kind;
-    return `<div class="k-row" data-name="${esc(a.name)}">${accEdit ? `<span class="k-handle" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M5 8h14M5 12h14M5 16h14"/></svg></span>` : ''}<button type="button" class="k-main ${accEdit ? 'off' : 'k-open'}" data-acc="${esc(a.name)}" ${accEdit ? 'tabindex="-1"' : ''}>${accIcon(a.name)}<span class="k-txt"><span class="k-nm">${esc(a.name)}</span><span class="k-sub">${sub}</span></span><span class="k-amt">${a.name === 'TR INVEST' ? money(a.v) : eur(a.v)}</span></button>${accEdit ? `<span class="k-arrows"><button type="button" class="k-up" aria-label="Sposta su ${esc(a.name)}">↑</button><button type="button" class="k-dn" aria-label="Sposta giù ${esc(a.name)}">↓</button></span>` : ''}</div>`; };
+    return `<div class="k-row" data-name="${esc(a.name)}">${accEdit ? `<span class="k-handle" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M5 8h14M5 12h14M5 16h14"/></svg></span>` : ''}<button type="button" class="k-main ${accEdit ? 'off' : 'k-open'}" data-acc="${esc(a.name)}" ${accEdit ? 'tabindex="-1"' : ''}>${accIcon(a.name)}<span class="k-txt"><span class="k-nm">${esc(a.name)}</span><span class="k-sub">${sub}</span></span><span class="k-amt">${money(a.v)}</span></button>${accEdit ? `<span class="k-arrows"><button type="button" class="k-up" aria-label="Sposta su ${esc(a.name)}">↑</button><button type="button" class="k-dn" aria-label="Sposta giù ${esc(a.name)}">↓</button></span>` : ''}</div>`; };
   const donut = () => { const a = Math.max(0, inv), b = Math.max(0, liq - debt), T = Math.max(1, a + b), R = 30, C = 2 * Math.PI * R, la = C * a / T; return `<svg class="v2-donut" viewBox="0 0 80 80" aria-hidden="true"><circle cx="40" cy="40" r="${R}" fill="none" stroke="var(--c-blue)" stroke-width="12"/><circle cx="40" cy="40" r="${R}" fill="none" stroke="var(--acc)" stroke-width="12" stroke-dasharray="${la} ${C}" transform="rotate(-90 40 40)"/></svg>`; };
   const ALTRO = ['Contanti', 'Paypal', 'Postepay', 'Prestito', 'Anticipo MAG', 'Anticipo lavoro'];
   const GROUPS = [['Conti correnti', a => !ALTRO.includes(a.name) && !['Carta di credito', 'Investimenti'].includes(accKind(a.name)[1])], ['Carte di credito', a => accKind(a.name)[1] === 'Carta di credito'], ['Investimenti', a => accKind(a.name)[1] === 'Investimenti'], ['Altro', a => ALTRO.includes(a.name)]];
-  if (V2() && !accEdit) return `<div class="nw"><span class="hl rose">Valore netto</span><div class="big num ${tot >= 0 ? 'pos-saldo' : ''}${hidePref() ? ' hid' : ''}" data-count="${tot}">${money(tot)}</div>
+  if (V2() && !accEdit) return `<div class="nw"><span class="hl rose">Valore netto</span><button type="button" class="k-eye" id="eyeBtn" aria-label="${hidePref() ? 'Mostra i soldi' : 'Nascondi i soldi'}">${hidePref() ? EYE_OFF : EYE}</button><div class="big num ${tot >= 0 ? 'pos-saldo' : ''}${hidePref() ? ' hid' : ''}" data-count="${tot}">${money(tot)}</div>
     <div class="m-split"><span><i style="background:var(--pink)"></i>Investito ${money0(inv)}</span><span><i style="background:#5b9bef"></i>Liquidità ${money0(liq - debt)}</span></div><div class="m-bar"><i style="width:${Math.max(0, Math.min(100, inv / Math.max(1, tot) * 100))}%"></i></div></div>
     <div class="k-head"><h3>I tuoi conti</h3><button type="button" class="k-btn ghost" id="accEdit">Riordina</button></div>
     <div id="accList" hidden></div>
-    ${GROUPS.map(([g, f]) => { const L = shown.filter(f); if (!L.length) return ''; return `<div class="v2-gh"><span>${g}</span><b>${g === 'Investimenti' ? money(sumBy(L, a => a.v)) : eur(sumBy(L, a => a.v))}</b></div><div class="k-list">${L.map(row).join('')}</div>`; }).join('')}
+    ${GROUPS.map(([g, f]) => { const L = shown.filter(f); if (!L.length) return ''; return `<div class="v2-gh"><span>${g}</span><b>${money(sumBy(L, a => a.v))}</b></div><div class="k-list">${L.map(row).join('')}</div>`; }).join('')}
     <div class="status" style="margin-top:14px">Tocca un conto per vedere i movimenti o correggere il saldo.</div>
     <div style="text-align:center;margin-top:8px"><button type="button" class="linkbtn" id="openSettings">Impostazioni: aggiungi conti e categorie</button></div>`;
-  return `<div class="nw"><span class="hl rose">Valore netto</span><div class="big num ${tot >= 0 ? 'pos-saldo' : ''}${hidePref() ? ' hid' : ''}">${money(tot)}</div>
+  return `<div class="nw"><span class="hl rose">Valore netto</span><button type="button" class="k-eye" id="eyeBtn" aria-label="${hidePref() ? 'Mostra i soldi' : 'Nascondi i soldi'}">${hidePref() ? EYE_OFF : EYE}</button><div class="big num ${tot >= 0 ? 'pos-saldo' : ''}${hidePref() ? ' hid' : ''}">${money(tot)}</div>
     <div class="m-split"><span><i style="background:var(--pink)"></i>Investito ${money0(inv)}</span><span><i style="background:#5b9bef"></i>Liquidità ${money0(liq - debt)}</span></div><div class="m-bar"><i style="width:${Math.max(0, Math.min(100, inv / Math.max(1, tot) * 100))}%"></i></div></div>
     <div class="k-head"><h3>I tuoi conti</h3>${accEdit ? `<button type="button" class="k-btn ghost" id="accCancel">Annulla</button><button type="button" class="k-btn" id="accDone">Fatto</button>` : `<button type="button" class="k-btn ghost" id="accEdit">Riordina</button>`}</div>
     ${accEdit ? '<div class="status" style="margin:0 0 8px;text-align:left">Trascina dalle tre righe oppure usa le frecce, poi tocca Fatto.</div>' : ''}
@@ -2027,7 +2049,6 @@ function bind() {
   const q = $('q'); if (q) { q.oninput = () => { txFilter.q = q.value; clearTimeout(q.t); q.t = setTimeout(() => { const pos = q.selectionStart; render(); const nq = $('q'); nq.focus(); nq.setSelectionRange(pos, pos); }, 250); }; }
   v.querySelectorAll('.acc').forEach(b => b.onclick = () => openAccount(b.dataset.acc));
   bindConti();
-  if ($('hTutte')) $('hTutte').onclick = () => { hTutte = !hTutte; render(); };
   v.querySelectorAll('[data-hsel]').forEach(b => b.onclick = () => { hSel = hSel === b.dataset.hsel ? null : b.dataset.hsel; render(); });
   v.querySelectorAll('[data-vai]').forEach(b => b.onclick = () => { if (b.dataset.vai === 'base') { tab = 'insight'; iTab = 'base'; } else { txFilter = { q: '', cat: null, type: b.dataset.vai }; tab = 'tx'; } render(); scrollTo(0, 0); });
   v.querySelectorAll('[data-lista]').forEach(b => b.onclick = () => { const k = b.dataset.lista; if (k.startsWith('v:') && P.mode === 'month' && !P.acc) openVoceMonth(k.slice(2)); else openLista(k); });
@@ -2068,12 +2089,12 @@ function findTx(id) { if (id.includes('|')) { const [m, i] = id.split('|'); retu
 function usage(type) { const g = {}; const lim = iso(new Date(now.getFullYear(), now.getMonth() - 6, 1)); TX().filter(e => e.t === type && e.d >= lim).forEach(e => g[e.c] = (g[e.c] || 0) + 1); return g; }
 function accUsage() { const g = {}; TX().slice(-200).forEach(e => g[e.a] = (g[e.a] || 0) + 1); return balances().map(a => a.name).sort((a, b) => (g[b] || 0) - (g[a] || 0)); }
 let S = null;
-function closeSheet() { $('sheet').hidden = $('sbg').hidden = true; }
+function closeSheet() { $('sheet').hidden = $('sbg').hidden = true; $('sheet').classList.remove('mid'); }
 $('sbg').onclick = closeSheet;
 const REC = [['', 'No'], ['week', 'Ogni settimana'], ['month', 'Ogni mese'], ['year', 'Ogni anno']];
 const SV = p => `<svg viewBox="0 0 24 24"><path d="${p}"/></svg>`;
 const fmtAmt = c => (c / 100).toLocaleString('it-IT', { minimumFractionDigits: 2, maximumFractionDigits: 2 }) + ' €';
-const dLabel = d => { const x = D(d); return `${x.getDate()} ${MS[x.getMonth()]} ${x.getFullYear()}`; };
+const dLabel = d => { const x = D(d), t = new Date(), y = new Date(); y.setDate(y.getDate() - 1); return d === iso(t) ? 'Oggi' : d === iso(y) ? 'Ieri' : `${x.getDate()} ${MS[x.getMonth()]} ${x.getFullYear()}`; };
 function openSheet(e) {
   const edit = !!(e && (e.id || e.i));
   S = edit ? { ...e, cents: Math.round(e.v * 100), rec: e.rec || '' } : { t: 's', c: null, a: accUsage()[0], to: null, d: iso(new Date()), n: '', cents: 0, rec: '' };
@@ -2237,42 +2258,45 @@ function openBudgetEditor() {
 async function saveConf(patch) { CONF = { ...CONF, ...patch }; await db.doc('config/app').set(CONF); render(); }
 
 /* ================= filtro periodo ================= */
+const LX = d => `<svg class="l" viewBox="0 0 24 24" aria-hidden="true"><path d="${d}"/></svg>`;
+const MHEAD = t => `<div class="mh"><h2>${t}</h2><button type="button" class="mx" data-x aria-label="Chiudi">${LX('M6 6l12 12M18 6L6 18')}</button></div>`;
+function apriMid() { $('sheet').classList.add('mid'); $('sheet').onsubmit = null; $('sheet').hidden = $('sbg').hidden = false; $('sheet').scrollTop = 0; }
+/* mese o anno: un tocco e sei lì */
 function openPeriod() {
-  const isTx = tab === 'tx';
-  const T = { mode: P.mode, startDay: P.startDay, from: rangeOf().from, to: rangeOf().to, acc: P.acc, type: txFilter.type, cat: txFilter.cat };
-  const modes = [['day', 'Giorno'], ['week', 'Settimana'], ['fortnight', 'Quindicinale'], ['month', 'Mese'], ['year', 'Anno'], ['range', 'Intervallo di date']];
-  const accs = balances().map(a => a.name);
-  const catsUsed = (() => { const g = {}; TX().forEach(e => { if (e.t !== 't') g[e.c] = (g[e.c] || 0) + 1; }); return Object.keys(g).sort((a, b) => g[b] - g[a]); })();
+  const solo = tab === 'insight', oggi = iso(new Date()), mOggi = oggi.slice(0, 7), r = rangeOf(solo ? { ...P, mode: 'month' } : P);
+  const sel = r.from.slice(0, 7), anni = TX().map(e => +e.d.slice(0, 4)), y0 = Math.min(...anni, +mOggi.slice(0, 4)), y1 = +mOggi.slice(0, 4);
+  let p = solo ? 'm' : P.mode === 'year' ? 'y' : 'm', y = +sel.slice(0, 4), date = !solo && P.mode === 'range';
+  const vai = () => { closeSheet(); render(); scrollTo(0, 0); };
   const draw = () => {
-    $('sheet').innerHTML = `<div class="grab"></div><div class="savetop"><button type="button" id="pSave">Salva</button></div>
-      <div class="fsec" style="margin-top:4px">Intervallo di date</div>
-      <div class="fchips">${modes.map(([k, l]) => `<button type="button" class="chip" data-m="${k}" aria-pressed="${T.mode === k}">${l}</button>`).join('')}</div>
-      ${T.mode === 'month' ? `<div class="frow"><span>Giorno di inizio del mese</span><input id="pSd" type="number" min="1" max="28" inputmode="numeric" value="${T.startDay}"></div>` : ''}
-      ${T.mode === 'range' ? `<div class="row2"><div class="fld"><label for="pFrom">Dal</label><input id="pFrom" type="date" value="${T.from}"></div><div class="fld"><label for="pTo">Al</label><input id="pTo" type="date" value="${T.to}"></div></div>` : ''}
-      <div class="fsec">Conto</div>
-      <div class="fchips"><button type="button" class="chip" data-a="" aria-pressed="${!T.acc}">Tutto</button>${accs.map(a => `<button type="button" class="chip" data-a="${esc(a)}" aria-pressed="${T.acc === a}">${esc(a)}</button>`).join('')}</div>
-      ${isTx ? `<div class="fsec">Tipo</div>
-      <div class="fchips">${[['', 'Tutto'], ['e', 'Entrate'], ['s', 'Spesa'], ['t', 'Trasferimento']].map(([k, l]) => `<button type="button" class="chip" data-t="${k}" aria-pressed="${(T.type || '') === k}">${l}</button>`).join('')}</div>
-      <div class="fsec">Categorie</div>
-      <div class="fchips"><button type="button" class="chip" data-c="" aria-pressed="${!T.cat}">Tutto</button>${catsUsed.map(c => `<button type="button" class="chip" data-c="${esc(c)}" aria-pressed="${T.cat === c}">${esc(c)}</button>`).join('')}</div>` : ''}
-      <div class="actions"><button type="button" class="btn sec" id="pReset">Azzera</button><button type="button" class="btn pri" id="pSave2">Salva</button></div>`;
-    const keep = () => { if ($('pSd')) T.startDay = Math.min(28, Math.max(1, parseInt($('pSd').value, 10) || 1)); if ($('pFrom')) { T.from = $('pFrom').value || T.from; T.to = $('pTo').value || T.to; } };
-    $('sheet').querySelectorAll('[data-m]').forEach(b => b.onclick = () => { keep(); T.mode = b.dataset.m; draw(); });
-    $('sheet').querySelectorAll('[data-a]').forEach(b => b.onclick = () => { keep(); T.acc = b.dataset.a || null; draw(); });
-    $('sheet').querySelectorAll('[data-t]').forEach(b => b.onclick = () => { keep(); T.type = b.dataset.t || null; draw(); });
-    $('sheet').querySelectorAll('[data-c]').forEach(b => b.onclick = () => { keep(); T.cat = b.dataset.c || null; draw(); });
-    const save = () => {
-      keep();
-      P.mode = T.mode; P.acc = T.acc;
-      if (T.mode === 'range') { P.from = T.from; P.to = T.to; P.anchor = T.to; }
-      if (T.mode === 'month') { P.startDay = T.startDay; try { localStorage.setItem('tac-startDay', String(T.startDay)); } catch (e) {} }
-      if (isTx) { txFilter.type = T.type; txFilter.cat = T.cat; }
-      closeSheet(); render(); scrollTo(0, 0);
-    };
-    $('pSave').onclick = save; $('pSave2').onclick = save;
-    $('pReset').onclick = () => { T.mode = 'month'; T.acc = null; T.type = null; T.cat = null; draw(); };
+    $('sheet').innerHTML = MHEAD('Cosa vuoi vedere?') + (solo ? '' : `<div class="ms"><button type="button" data-p="m" aria-pressed="${!date && p === 'm'}">Mese</button><button type="button" data-p="y" aria-pressed="${!date && p === 'y'}">Anno</button></div>`)
+      + (date ? `<div class="md"><label>Dal<input id="pFrom" type="date" value="${r.from}"></label><label>Al<input id="pTo" type="date" value="${r.to}"></label></div><button type="button" class="mk" id="pOk">Mostra</button>`
+      : p === 'm' ? `<div class="my"><button type="button" data-y="-1" aria-label="Anno precedente"${y <= y0 ? ' disabled' : ''}>${LX('M15 5l-7 7 7 7')}</button><b>${y}</b><button type="button" data-y="1" aria-label="Anno successivo"${y >= y1 ? ' disabled' : ''}>${LX('M9 5l7 7-7 7')}</button></div>
+        <div class="mg">${ML.map((n, i) => { const m = y + '-' + String(i + 1).padStart(2, '0'); return `<button type="button" data-v="${m}" aria-pressed="${(solo || P.mode === 'month') && m === sel}"${m > mOggi ? ' disabled' : ''}>${n[0].toUpperCase() + n.slice(1, 3)}</button>`; }).join('')}</div>`
+      : `<div class="mg" style="margin-top:12px">${Array.from({ length: y1 - y0 + 1 }, (_, i) => y1 - i).map(n => `<button type="button" data-v="${n}" aria-pressed="${P.mode === 'year' && n === +sel.slice(0, 4)}">${n}</button>`).join('')}</div>`)
+      + (solo || date ? '' : '<button type="button" class="ml" data-date>Scegli le date precise</button>')
+      + (P.startDay !== 1 ? `<button type="button" class="ml" data-sd>Il mese parte dal giorno ${P.startDay}: rimetti il giorno 1</button>` : '');
+    $('sheet').querySelectorAll('button').forEach(b => b.onclick = () => { const d = b.dataset;
+      if ('x' in d) closeSheet(); else if (d.p) { p = d.p; date = false; draw(); } else if (d.y) { y += +d.y; draw(); } else if ('date' in d) { date = true; draw(); }
+      else if ('sd' in d) { P.startDay = 1; try { localStorage.setItem('tac-startDay', '1'); } catch (e) {} vai(); }
+      else if (d.v) { P.mode = p === 'm' ? 'month' : 'year'; P.anchor = p === 'm' ? (d.v === mOggi ? oggi : d.v + '-28') : (d.v === mOggi.slice(0, 4) ? oggi : d.v + '-12-28'); vai(); }
+      else if (b.id === 'pOk') { const a = $('pFrom').value, z = $('pTo').value; if (!a || !z) return; P.mode = 'range'; P.from = a <= z ? a : z; P.to = a <= z ? z : a; P.anchor = P.to; vai(); } });
   };
-  draw(); $('sheet').hidden = $('sbg').hidden = false;
+  draw(); apriMid();
+}
+/* filtro: un tocco sul conto (o sulla categoria, nello Storico) e si chiude */
+function openFiltro() {
+  const isTx = tab === 'tx'; let q = 'a';
+  const usate = (() => { const g = {}; TX().forEach(e => { if (e.t !== 't') g[e.c] = (g[e.c] || 0) + 1; }); return Object.keys(g).sort((a, b) => g[b] - g[a]); })();
+  const draw = () => {
+    $('sheet').innerHTML = MHEAD(isTx ? 'Filtra' : 'Quale conto?') + (isTx ? `<div class="ms"><button type="button" data-q="a" aria-pressed="${q === 'a'}">Conto</button><button type="button" data-q="c" aria-pressed="${q === 'c'}">Categoria</button></div>` : '')
+      + (q === 'a' ? `<div class="ma"><button type="button" class="largo" data-a="" aria-pressed="${!P.acc}">Tutti i conti</button>${accUsage().map(a => `<button type="button" data-a="${esc(a)}" aria-pressed="${P.acc === a}">${accIcon(a, true)}<span>${esc(a)}</span></button>`).join('')}</div>`
+      : `<div class="ma"><button type="button" class="largo" data-c="" aria-pressed="${!txFilter.cat}">Tutte le categorie</button>${usate.map(c => `<button type="button" data-c="${esc(c)}" aria-pressed="${txFilter.cat === c}">${icon(c, true)}<span>${esc(c)}</span></button>`).join('')}</div>`);
+    $('sheet').querySelectorAll('button').forEach(b => b.onclick = () => { const d = b.dataset;
+      if ('x' in d) return closeSheet(); if (d.q) { q = d.q; draw(); $('sheet').scrollTop = 0; return; }
+      if ('a' in d) P.acc = d.a || null; if ('c' in d) txFilter.cat = d.c || null;
+      closeSheet(); render(); scrollTo(0, 0); });
+  };
+  draw(); apriMid();
 }
 
 /* ================= impostazioni ================= */
@@ -2418,13 +2442,13 @@ document.querySelectorAll('.tab').forEach(t => t.onclick = () => { tab = t.datas
 function stepNav(k) { if (tab === 'insight') { const a = D(P.anchor), n = new Date(a.getFullYear(), a.getMonth() + k, Math.min(a.getDate(), 28)); P.anchor = iso(n); if (P.mode !== 'month') { P.mode = 'month'; } } else shiftP(k); render(); }
 $('prev').onclick = () => stepNav(-1);
 $('next').onclick = () => stepNav(1);
-$('mtitle').onclick = () => { if (tab !== 'insight') openPeriod(); };
-$('filterBtn').onclick = () => openPeriod();
+$('mtitle').onclick = () => openPeriod();
+$('filterBtn').onclick = () => openFiltro();
 $('searchBtn').onclick = () => { searchOpen = !searchOpen; if (!searchOpen) txFilter.q = ''; render(); if (searchOpen) $('q').focus(); };
 $('fab').onclick = () => { if (!db) return toast('Accedi per salvare'); openSheet(null); };
 
 /* ================= aggiornamento automatico ================= */
-const APP_VER = '2026-12-28.3';
+const APP_VER = '2026-12-28.4';
 async function checkUpdate() {
   if (window.claude || location.protocol === 'file:') return;
   try { const r = await fetch(location.pathname + '?v=' + Date.now(), { cache: 'no-store' }); const t = await r.text(); const m = t.match(/const APP_VER = '([^']+)'/);
