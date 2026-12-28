@@ -3,9 +3,13 @@
 <title>Taccuino</title>
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="mobile-web-app-capable" content="yes">
-<meta name="apple-mobile-web-app-status-bar-style" content="default">
 <meta name="apple-mobile-web-app-title" content="Taccuino">
-<meta name="theme-color" content="#faf5e5">
+<script>
+(function () { var t = null; try { t = localStorage.getItem('tac-tema'); } catch (e) {}
+  var d = t === 'dark' || (t === 'auto' && matchMedia('(prefers-color-scheme: dark)').matches);
+  if (d) { document.documentElement.classList.add('dark'); document.documentElement.style.background = '#323236'; }
+  document.write('<meta name="apple-mobile-web-app-status-bar-style" content="' + (d ? 'black-translucent' : 'default') + '"><meta name="theme-color" content="' + (d ? '#323236' : '#faf5e5') + '">'); })();
+</script>
 <link rel="manifest" href="manifest.json">
 <link rel="apple-touch-icon" href="icon-180.png">
 <link rel="icon" href="icon-192.png">
@@ -1175,6 +1179,35 @@ html.dark .mid :is(.ms,.mg button,.ma button,.md input){background:var(--bg-2)}
 .px .px-hero .k-eye{display:grid;place-items:center;text-align:center}
 html .m-group .st-x,html.v2 .st-g .sw .tx.st::after,html.rows-dash .st-g .sw .tx.st::after,html.rows-dash .st-g .sw:last-child .tx.st::after{display:none!important;content:none!important}
 .px-r small{white-space:nowrap}.st-in .st-n>span{white-space:normal}
+
+/* ================= SCURO: ottimizzazione (28 dic 2026) ================= */
+html.dark body,html.dark body:not(.light),html.dark body.light{--muted:#aeb0b8;--ink-2:#d0d2d8;--good:#7fd09a;--bad:#ff8a78;--c-green:#7fd09a;--c-coral:#ff8a78;--acc:#f5bcdd!important;--c-violet:#f5bcdd!important;--pink:#a3b86c;background-color:#323236!important;color:#f4f3ef}
+html.dark body .sheet{--muted:#b4b6be!important;--ink-2:#d6d8de!important;--ink:#f4f3ef!important}
+html.dark :is(.r-head span,.r-sub,.r-note,.r-dim,.r-dim2,.r-no,.pg-sub,.bbn small,.pg-hero small,.pg-hero span,.pg-xb span,.pg3-h,.r-tbl th,.r-tbl td small,.r-kpis small,.r-kpis span,.sub-it small,.pg3>span,.r-eyebrow){color:var(--muted)!important}
+html.dark body .rp .r-sub,html.dark body .r-card .r-sub{color:var(--ink)!important}html.dark #balC{stroke:#f5bcdd;fill:#f5bcdd}
+html .txe,html.v2 .txe{padding-top:0!important}
+html.dark .rchart text{fill:#aeb0b8!important}html.dark .rchart text.vl{fill:#f4f3ef!important}
+html.dark :is(.r-tbl td,.pg-row,.pg3,.sub-it){border-bottom-color:rgba(255,255,255,.1)!important}html.dark .r-tbl th{border-top-color:transparent!important;border-bottom-color:rgba(255,255,255,.22)!important}html.dark .pg3-tot{border-top:1px solid rgba(255,255,255,.35)!important}
+/* stesse icone in tutte le pagine */
+html.dark body .ico:not(.logo){background:linear-gradient(160deg,color-mix(in srgb,var(--ic) 24%,#26262a),color-mix(in srgb,var(--ic) 36%,#26262a))!important;box-shadow:inset 0 0 0 1px color-mix(in srgb,var(--ic) 34%,transparent)!important}
+html.dark body .ico:not(.logo) svg:not(.ph){stroke:color-mix(in srgb,var(--ic) 62%,#fff)!important}html.dark body .ico.phi svg.ph{fill:color-mix(in srgb,var(--ic) 62%,#fff)!important}html.dark body .ico .ltr{color:color-mix(in srgb,var(--ic) 62%,#fff)!important}
+html.dark .pg.ph{filter:brightness(1.18)}
+/* selezioni rosa, ovunque uguali */
+html.dark .r-tabs>.pil{background:#f5bcdd!important}html .r-tabs button{position:relative;z-index:1}html.dark .r-tabs button[aria-selected="true"]{color:#171614!important}
+html.dark body .seg{background:#47474c!important}html.dark body .seg button{color:#e6e6ea}html.dark body .seg button[aria-pressed="true"]{background:#f5bcdd!important;color:#171614!important;box-shadow:none}
+html.dark body .sub-btn:not(.ghost):not(.warn){background:#f5bcdd!important;color:#171614!important}html.dark body .sub-btn.ghost{color:#d0d2d8!important;box-shadow:inset 0 0 0 1px #5c5c62!important}
+html.dark body .r-card .r-chip:not([aria-pressed="true"]){background:#4a4a50!important}
+html.dark body .sub-soon div{background:#4a4432!important}html.dark .sub-soon span{color:#e2ddcb!important}
+/* tastierino, avviso, campi */
+html.dark body .keypad{background:#29292d!important}html.dark body .k{background:#47474c!important;color:#fff}
+html.dark body .toast{background:#f5bcdd!important;color:#171614!important}
+html.dark body :is(.sheet:not(.mid) input,.sheet select,.fld input,.fld select,.psearch){background:#4a4a50!important;border-color:transparent!important;color:#f4f3ef!important}
+html.dark body :is(input,textarea)::placeholder{color:#aeb0b8!important}
+html.dark body .btn.sec{background:#55555b!important;color:#f4f3ef!important}
+html.dark body .r-bar,html.dark body .bbar{background:#2a2a2e!important}
+html.dark .rchart [stroke="#6b4eff"],html.dark .r-card svg [stroke="#6b4eff"]{stroke:#f5bcdd}html.dark .r-card svg stop[stop-color="#6b4eff"]{stop-color:#f5bcdd}
+html.dark .tabbar{box-shadow:0 0 0 1px rgba(255,255,255,.07),0 8px 24px -10px rgba(0,0,0,.6)!important}
+html.dark .px-st p{background:#2a2a2e}html.dark .checkrow,html.dark .chk{background:#4a4432}
 </style>
 
 <svg width="0" height="0" style="position:absolute" aria-hidden="true">
@@ -1194,7 +1227,7 @@ html .m-group .st-x,html.v2 .st-g .sw .tx.st::after,html.rows-dash .st-g .sw .tx
     <button class="ib" id="gearBtn" aria-label="Impostazioni"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.7 1.7 0 0 0 .3 1.8l.1.1a2 2 0 1 1-2.8 2.8l-.1-.1a1.7 1.7 0 0 0-1.8-.3 1.7 1.7 0 0 0-1 1.5V21a2 2 0 1 1-4 0v-.1a1.7 1.7 0 0 0-1.1-1.5 1.7 1.7 0 0 0-1.8.3l-.1.1a2 2 0 1 1-2.8-2.8l.1-.1a1.7 1.7 0 0 0 .3-1.8 1.7 1.7 0 0 0-1.5-1H3a2 2 0 1 1 0-4h.1a1.7 1.7 0 0 0 1.5-1.1 1.7 1.7 0 0 0-.3-1.8l-.1-.1a2 2 0 1 1 2.8-2.8l.1.1a1.7 1.7 0 0 0 1.8.3H9a1.7 1.7 0 0 0 1-1.5V3a2 2 0 1 1 4 0v.1a1.7 1.7 0 0 0 1 1.5 1.7 1.7 0 0 0 1.8-.3l.1-.1a2 2 0 1 1 2.8 2.8l-.1.1a1.7 1.7 0 0 0-.3 1.8V9a1.7 1.7 0 0 0 1.5 1H21a2 2 0 1 1 0 4h-.1a1.7 1.7 0 0 0-1.5 1z"/></svg></button>
     <button class="ib" id="searchBtn" aria-label="Cerca" hidden><svg viewBox="0 0 24 24"><circle cx="11" cy="11" r="6.5"/><path d="M20 20l-4.2-4.2"/></svg></button>
   </header>
-  <div class="title-caps" id="contiTitle" hidden style="padding-top:18px">Conti</div>
+  <div class="title-caps" id="contiTitle" hidden style="padding-top:calc(env(safe-area-inset-top,0px) + 18px)">Conti</div>
 
   <main id="view"></main>
   <div class="status" id="status">Carico i dati…</div>
@@ -2031,14 +2064,14 @@ function saldoSpark(total) {
 /* ---------- tema chiaro / scuro ---------- */
 function themePref() { let v = null; try { v = localStorage.getItem('tac-tema'); } catch (e) {} return v || (window.CONF && CONF.ui && CONF.ui.tema) || 'light'; }
 const darkMQ = matchMedia('(prefers-color-scheme: dark)');
-function applyTheme() { const p = themePref(), dark = p === 'dark' || (p === 'auto' && darkMQ.matches); document.documentElement.classList.toggle('dark', dark); if (document.body && document.body.classList.contains('light')) document.documentElement.style.background = dark ? '#323236' : '#faf5e5'; const m = document.querySelector('meta[name="theme-color"]'); if (m) m.content = dark ? '#323236' : '#faf5e5'; }
-function setTheme(p) { try { localStorage.setItem('tac-tema', p); } catch (e) {} applyTheme(); saveUi({ tema: p }); }
+function applyTheme() { const p = themePref(), dark = p === 'dark' || (p === 'auto' && darkMQ.matches); document.documentElement.classList.toggle('dark', dark); if (document.body) document.documentElement.style.background = dark ? '#323236' : '#faf5e5'; const m = document.querySelector('meta[name="theme-color"]'); if (m) m.content = dark ? '#323236' : '#faf5e5'; }
+function setTheme(p) { try { localStorage.setItem('tac-tema', p); } catch (e) {} const era = document.documentElement.classList.contains('dark'); applyTheme(); saveUi({ tema: p }); if (navigator.standalone && era !== document.documentElement.classList.contains('dark')) setTimeout(() => location.reload(), 900); }
 function saveUi(patch) { try { if (typeof db !== 'undefined' && db) { CONF = { ...CONF, ui: { ...(CONF.ui || {}), ...patch } }; db.doc('config/app').set(CONF); } } catch (e) {} }
 darkMQ.addEventListener && darkMQ.addEventListener('change', applyTheme);
 applyTheme();
 
 function render() {
-  _cache = null; document.body.classList.toggle('light', tab === 'insight'); document.documentElement.style.background = tab === 'insight' ? (document.documentElement.classList.contains('dark') ? '#323236' : '#faf5e5') : ''; setTop();
+  _cache = null; document.body.classList.toggle('light', tab === 'insight'); document.documentElement.style.background = document.documentElement.classList.contains('dark') ? '#323236' : '#faf5e5'; setTop();
   const v = $('view');
   if (render._t !== tab) { v.style.animation = 'none'; void v.offsetWidth; v.style.animation = ''; render._t = tab; }
   v.innerHTML = tab === 'home' ? viewHome() : tab === 'tx' ? viewTx() : tab === 'conti' ? viewConti() : viewInsight();
@@ -2482,7 +2515,7 @@ $('searchBtn').onclick = () => { searchOpen = !searchOpen; if (!searchOpen) txFi
 $('fab').onclick = () => { if (!db) return toast('Accedi per salvare'); openSheet(null); };
 
 /* ================= aggiornamento automatico ================= */
-const APP_VER = '2026-12-28.6';
+const APP_VER = '2026-12-28.7';
 async function checkUpdate() {
   if (window.claude || location.protocol === 'file:') return;
   try { const r = await fetch(location.pathname + '?v=' + Date.now(), { cache: 'no-store' }); const t = await r.text(); const m = t.match(/const APP_VER = '([^']+)'/);
