@@ -1109,6 +1109,23 @@ html.dark body,html.dark body:not(.light),html.v2.dark body:not(.light){--acc:#f
 html.dark.v2 .ty[data-t="s"][aria-pressed="true"],html.dark .xai button:not(.xmic),html.dark.v2 .chip[aria-pressed="true"]{color:#171614!important}html.dark .ty[data-t="s"][aria-pressed="true"] svg{stroke:#171614!important}
 .px-box>*{padding-inline:clamp(6px,2.2vw,10px)!important;font-size:clamp(13px,3.7vw,15px)!important}
 .px-card .px-box{gap:6px}.px-card .px-box>*{padding-inline:7px!important;font-size:clamp(12.5px,3.45vw,14.5px)!important}
+
+/* menu simmetrico: il + sta esattamente al centro */
+html .tabbar,html.dark body .tabbar,html.dark body:not(.light) .tabbar,html.dark body.light .tabbar{grid-template-columns:minmax(0,1fr) minmax(0,1fr) 78px minmax(0,1fr) minmax(0,1fr)!important}
+html .fab,html.v2 .fab{translate:none!important}
+html .tabbar .tab,html.v2 .tabbar .tab{font-size:12px!important}
+/* nuova spesa: X e conferma grandi */
+.txe .xtop{grid-template-columns:60px 1fr 60px;padding:8px 0 10px}
+.txe .xtop b{font-size:20px;font-weight:500}
+.txe .xno,.txe .xsi{width:60px;height:60px;border-radius:50%;justify-self:center}
+.txe .xno{background:var(--bg-2)!important;color:var(--ink)!important}
+.txe .xsi{background:#25703a!important;color:#fff!important;transition:background .2s,color .2s,scale .35s cubic-bezier(.22,1.6,.36,1)}
+.txe .xsi.att{background:#cfe0cc!important;color:#5f7d62!important}
+html.dark .txe .xsi.att{background:#3a4a3d!important;color:#93ad97!important}
+.txe .xno svg,.txe .xsi svg{width:32px!important;height:32px!important;stroke-width:2.6!important}
+.txe .xaltro{color:var(--muted);border-bottom:0}
+.txe .xrow{min-height:56px}
+.px .px-altre{display:block;width:100%;height:48px;margin-top:8px;border-radius:24px;background:var(--card);text-align:center;font-size:16px;font-weight:500}
 </style>
 
 <svg width="0" height="0" style="position:absolute" aria-hidden="true">
@@ -1263,7 +1280,7 @@ const ML = ['gennaio','febbraio','marzo','aprile','maggio','giugno','luglio','ag
 const WD = ['domenica','lunedì','martedì','mercoledì','giovedì','venerdì','sabato'];
 const MS = ['gen','feb','mar','apr','mag','giu','lug','ago','set','ott','nov','dic'];
 const now = new Date();
-let iTab = 'base', hSel = null, sTab = 'risparmio';
+let iTab = 'base', hSel = null, hTutte = false, sTab = 'risparmio';
 let tab = 'home', cur = { y: now.getFullYear(), m: now.getMonth() };
 let P = { mode: 'month', anchor: '', from: '', to: '', startDay: 1, acc: null };
 try { const sd = parseInt(localStorage.getItem('tac-startDay'), 10); if (sd >= 1 && sd <= 28) P.startDay = sd; } catch (e) {}
@@ -1472,7 +1489,7 @@ function viewHome() {
   <div class="px-tre"><button type="button" class="e" data-vai="e"><span>${PXI.e}Entrate</span><b>${eur0(inc)}</b></button><button type="button" class="u" data-vai="s"><span>${PXI.u}Uscite</span><b>${eur0(sp)}</b></button><button type="button" class="d" data-vai="base"><span>${PXI.d}Da parte</span><b>${eur0(dp).replace(/^-/, '−')}</b></button></div>
   ${lineette(G, hSel)}${riquadri(G, hSel, true)}
   <h2>${hSel ? GRUPPI.find(g => g[0] === hSel)[1] : 'Dove sono andati'}</h2>
-  ${righe.length ? righe.map(([k, v]) => { const o = voceInfo(k); return `<button type="button" class="px-row" data-lista="${esc(k)}">${icon(o.ic)}<span>${esc(o.name)}${lim(k)}</span><b>${eurS(v)}</b></button>`; }).join('') : `<p class="px-vuoto">${hSel === 'i' ? 'Nessun investimento in questo periodo.' : 'Ancora nessuna spesa in questo periodo.'}</p>`}
+  ${righe.length ? (hTutte || righe.length <= 7 ? righe : righe.slice(0, 6)).map(([k, v]) => { const o = voceInfo(k); return `<button type="button" class="px-row" data-lista="${esc(k)}">${icon(o.ic)}<span>${esc(o.name)}${lim(k)}</span><b>${eurS(v)}</b></button>`; }).join('') + (righe.length > 7 ? `<button type="button" class="px-altre" id="hTutte">${hTutte ? 'Mostra meno' : `Mostra tutte (${righe.length})`}</button>` : '') : `<p class="px-vuoto">${hSel === 'i' ? 'Nessun investimento in questo periodo.' : 'Ancora nessuna spesa in questo periodo.'}</p>`}
   </div>
   <div style="margin-top:18px">${checkRow()}</div>`;
 }
@@ -1839,8 +1856,7 @@ function viewInsight() {
     <div><span>Entrate − spese</span><b style="color:${inc - sp < 0 ? '#c2412f' : 'inherit'}">${eur0(inc - sp)}</b><small>obiettivo ${eur0(SAVING_GOAL)}</small></div>
   </div>`;
   // budget
-  let pB = `<section class="r-card"><div class="r-head"><h2>Budget</h2><span>quanto ti resta per voce</span></div>
-    ${!(key < PIGGY_START()) && key > PIGGY_START() ? `<p class="r-note" style="margin:0 0 6px">Qui vedi solo il budget di questo mese. Quanto hai davvero a disposizione, contando anche quello che hai messo da parte, è nel <button type="button" class="r-anchor" data-itab="salv">Salvadanaio</button>.</p>` : ''}
+  let pB = `<section class="r-card">
     <div class="pg-top"><div class="pg-hero"><span>${B.isNow ? 'Puoi ancora spendere' : 'Ti è rimasto'}</span><b class="${B.left < 0 ? 'neg' : ''}">${B.left < 0 ? '−' : ''}${eur(Math.abs(B.left))}</b></div>
       <button type="button" class="pg-xb" id="extraRow"><span>Budget extra</span><b class="${B.extra > .005 ? 'pos' : ''}">${B.extra > .005 ? '+' : ''}${eur(B.extra)}</b></button></div>
     <small class="pg-sub">${eur0(B.spent)} su ${eur0(B.limit)} di spese variabili${B.isNow && B.left > 0 ? ` · ${eur(B.left / B.daysLeft)} al giorno` : ''}</small>
@@ -2011,6 +2027,7 @@ function bind() {
   const q = $('q'); if (q) { q.oninput = () => { txFilter.q = q.value; clearTimeout(q.t); q.t = setTimeout(() => { const pos = q.selectionStart; render(); const nq = $('q'); nq.focus(); nq.setSelectionRange(pos, pos); }, 250); }; }
   v.querySelectorAll('.acc').forEach(b => b.onclick = () => openAccount(b.dataset.acc));
   bindConti();
+  if ($('hTutte')) $('hTutte').onclick = () => { hTutte = !hTutte; render(); };
   v.querySelectorAll('[data-hsel]').forEach(b => b.onclick = () => { hSel = hSel === b.dataset.hsel ? null : b.dataset.hsel; render(); });
   v.querySelectorAll('[data-vai]').forEach(b => b.onclick = () => { if (b.dataset.vai === 'base') { tab = 'insight'; iTab = 'base'; } else { txFilter = { q: '', cat: null, type: b.dataset.vai }; tab = 'tx'; } render(); scrollTo(0, 0); });
   v.querySelectorAll('[data-lista]').forEach(b => b.onclick = () => { const k = b.dataset.lista; if (k.startsWith('v:') && P.mode === 'month' && !P.acc) openVoceMonth(k.slice(2)); else openLista(k); });
@@ -2065,100 +2082,41 @@ function openSheet(e) {
 }
 function closeTxe() { $('txe').hidden = true; document.body.style.overflow = ''; S = null; }
 function txRow(k, label, val, extra = '') { return `<button type="button" class="xrow" data-row="${k}"><span>${label}</span><span class="xv">${val}<svg viewBox="0 0 24 24"><path d="M9 5l7 7-7 7"/></svg></span>${extra}</button>`; }
-/* ================= scrivi la spesa a parole ================= */
-const KW = { 'Università': 'universita università esame esami tasse ateneo', Ristorante: 'mangiare mangiato pranzo cena colazione caffe caffè cornetto bar pizza panino ristorante aperitivo spritz kebab sushi mcdonald mc burger gelato bevuto birra', Spesa: 'spesa supermercato lidl conad coop esselunga carrefour eurospin alimentari', Trasporti: 'treno bus autobus metro biglietto taxi uber parcheggio atac trenitalia italo flixbus flix pedaggio casello', Benzina: 'benzina carburante pieno distributore', Moto: 'moto tagliando', Auto: 'auto macchina', Regalo: 'regalo regali', Compleanno: 'compleanno', Arturo: 'arturo ragazza fidanzata', Vestiti: 'vestiti maglia maglietta scarpe pantaloni felpa giacca jeans zara', 'Cura personale': 'farmacia barbiere capelli sopracciglia medico visita estetista dentista', Palestra: 'palestra proteine integratori creatina', Sport: 'calcetto padel sport', Tecnologia: 'tecnologia cavo cuffie caricatore computer telefono', Online: 'amazon online', Libri: 'libro libri', Abbonamenti: 'abbonamento netflix spotify icloud claude chatgpt tim', Beneficenza: 'beneficenza donazione offerta', Viaggi: 'viaggio volo aereo hotel albergo airbnb', Vacanze: 'vacanza vacanze mare', Divertimento: 'cinema concerto discoteca serata', Giochi: 'gioco giochi playstation steam', Stipendio: 'stipendio busta', 'Shopping Vario': 'shopping' };
-const ACC_ALIAS = { 'Trade Republic': 'trade republic tr traderepublic', 'Intesa SanPaolo': 'intesa sanpaolo', 'Revolut': 'revolut', 'AMEX': 'amex american', 'Italo': 'italo', 'Explora': 'explora', 'Contanti': 'contanti cash', 'Paypal': 'paypal', 'Postepay': 'postepay poste', 'TR INVEST': 'trinvest', 'Anticipo MAG': 'mag anticipato anticipati', 'Anticipo lavoro': 'lavoro' };
-const STOP = new Set('ho ha hai speso spesi pagato pagata comprato comprata per con da di il lo la le gli i un una uno a al alla allo ai agli e ed in nel nella su sul sulla euro eur € oggi ieri altroieri l altro carta conto ricevuto entrata preso presa mi me ti'.split(' '));
-const norm = t => t.toLowerCase().normalize('NFD').replace(/[̀-ͯ]/g, '');
-let _learn = null;
-function learned() {
-  if (_learn) return _learn; const g = {};
-  TX().forEach(e => { if (e.t === 't' || !e.n) return; norm(e.n).split(/[^a-z0-9]+/).filter(w => w.length > 2 && !STOP.has(w)).forEach(w => { (g[w] = g[w] || {})[e.c] = (g[w][e.c] || 0) + 1; }); });
-  return (_learn = g);
-}
-function parseSpoken(txt) {
-  const raw = txt.trim(), t = norm(raw), out = {};
-  const m = t.match(/(\d+(?:[.,]\d{1,2})?)\s*(?:€|euro|eur)?/); if (m) out.cents = Math.round(parseFloat(m[1].replace(',', '.')) * 100);
-  const accs = balances().map(a => a.name); const found = [];
-  accs.forEach(a => { const al = (ACC_ALIAS[a] || norm(a)).split(' ').concat([norm(a)]); al.forEach(x => { const re = new RegExp('(^|[^a-z])' + x.replace(/[.*+?^${}()|[\]\\]/g, '\\$&') + '([^a-z]|$)'); const k = t.search(re); if (k >= 0) found.push([k, a, x]); }); });
-  found.sort((x, y) => x[0] - y[0]); const uniq = []; found.forEach(f => { if (!uniq.some(u => u[1] === f[1])) uniq.push(f); });
-  const d = new Date(); if (/altro ?ieri/.test(t)) d.setDate(d.getDate() - 2); else if (/\bieri\b/.test(t)) d.setDate(d.getDate() - 1);
-  else { const wd = ['domenica', 'lunedi', 'martedi', 'mercoledi', 'giovedi', 'venerdi', 'sabato'].findIndex(w => new RegExp('\\b' + w + '\\b').test(t)); if (wd >= 0) { const back = (d.getDay() - wd + 7) % 7 || 7; d.setDate(d.getDate() - back); } }
-  out.d = iso(d);
-  const accW = new Set(); uniq.forEach(u => { (ACC_ALIAS[u[1]] || '').split(' ').concat(norm(u[1]).split(' ')).forEach(w => w && accW.add(w)); });
-  if (/(trasferit|trasferimento|spostat|girat|ricaric)/.test(t) && uniq.length >= 2) { out.t = 't'; out.a = uniq[0][1]; out.to = uniq[1][1]; out.c = null; return out; }
-  if (uniq.length) out.a = uniq[0][1];
-  const isIn = /(stipendio|ricevut|entrat|guadagnat|incassat|rimborso|venduto|vendita)/.test(t); out.t = isIn ? 'e' : 's';
-  const allowed = new Set(isIn ? entrataCats() : spesaCats());
-  const words = t.split(/[^a-z0-9]+/).filter(w => w && !/^\d/.test(w) && !STOP.has(w) && !accW.has(w));
-  const score = {};
-  allowed.forEach(c => { if (norm(c).split(' ').some(x => words.includes(x))) score[c] = (score[c] || 0) + 10; });
-  Object.entries(KW).forEach(([c, ks]) => { if (!allowed.has(c)) return; ks.split(' ').forEach(k => { if (words.includes(norm(k))) score[c] = (score[c] || 0) + 6; }); });
-  const L = learned(); words.forEach(w => { const g = L[w]; if (!g) return; const tot = Object.values(g).reduce((a, b) => a + b, 0); Object.entries(g).forEach(([c, n]) => { if (allowed.has(c)) score[c] = (score[c] || 0) + 4 * n / tot; }); });
-  const best = Object.entries(score).sort((a, b) => b[1] - a[1])[0]; out.c = best ? best[0] : null;
-  const note = raw.replace(/(\d+(?:[.,]\d{1,2})?)\s*(€|euro|eur)?/i, '').split(/\s+/).filter(w => { const n = norm(w).replace(/[^a-z0-9]/g, ''); return n && !STOP.has(n) && !accW.has(n) && !(out.c && norm(out.c) === n); }).join(' ').trim();
-  out.n = note ? note[0].toUpperCase() + note.slice(1) : '';
-  return out;
-}
-let REC_ON = null;
-function startDictation() {
-  const SR = window.SpeechRecognition || window.webkitSpeechRecognition, btn = $('xMic');
-  if (!SR) { const i = $('xAi'); i.focus(); toast('Tocca il microfono 🎤 della tastiera per dettare'); return; }
-  if (REC_ON) { try { REC_ON.stop(); } catch (e) {} return; }
-  const r = new SR(); REC_ON = r; r.lang = 'it-IT'; r.interimResults = true; r.maxAlternatives = 1; r.continuous = false;
-  btn.classList.add('on'); $('xAi').placeholder = 'Ti ascolto…';
-  r.onresult = ev => { let t = ''; for (const x of ev.results) t += x[0].transcript; $('xAi').value = t; S.ai = t; if (ev.results[ev.results.length - 1].isFinal) { try { r.stop(); } catch (e) {} } };
-  r.onerror = ev => { toast(ev.error === 'not-allowed' || ev.error === 'service-not-allowed' ? 'Consenti il microfono (Impostazioni iPhone → Safari) o usa quello della tastiera' : 'Non ho sentito bene: riprova'); };
-  r.onend = () => { REC_ON = null; const b = $('xMic'); if (b) b.classList.remove('on'); const i = $('xAi'); if (i) { i.placeholder = 'Scrivi o detta: 2,50 Trade Republic pranzo'; if (i.value.trim()) applySpoken(); } };
-  try { r.start(); } catch (e) { REC_ON = null; btn.classList.remove('on'); toast('Microfono non disponibile: usa quello della tastiera'); }
-}
-function applySpoken() {
-  const inp = $('xAi'); if (!inp || !inp.value.trim()) return; const r = parseSpoken(inp.value);
-  if (r.cents) S.cents = r.cents; if (r.t) { S.t = r.t; if (r.t !== 's') { S.sub = null; } } if (r.a) S.a = r.a; if (r.to) S.to = r.to; if ('c' in r && r.c) S.c = r.c; else if (r.t === 't') S.c = null;
-  if (r.d) S.d = r.d; if (r.n && !S.n) S.n = r.n; S.ai = '';
-  if (typeof subDefault === 'function') subDefault(); drawTxe();
-  toast(r.c || r.t === 't' ? 'Compilato: controlla e tocca ✓' : 'Non ho capito la categoria: sceglila tu');
-}
-
+// tutto quello che serve per salvare c'è
+const pronto = () => S.cents > 0 && !!S.a && (S.t === 't' ? !!S.to && S.to !== S.a : !!S.c);
 function drawTxe() {
   const el = $('txe');
   if (S.pick) return drawPicker();
-  const T = [['s', 'Spesa', I.cart, '#e5534b'], ['e', 'Entrate', 'M12 3a9 9 0 1 0 0 18 9 9 0 0 0 0-18zM15 8.5a4 4 0 1 0 0 7M7.5 11h5M7.5 13.5h5', '#3fbf74'], ['t', 'Trasferimento', I.swap, '#5b9bef']];
+  const T = [['s', 'Spesa', I.cart, '#e5534b'], ['e', 'Entrata', 'M12 3a9 9 0 1 0 0 18 9 9 0 0 0 0-18zM15 8.5a4 4 0 1 0 0 7M7.5 11h5M7.5 13.5h5', '#3fbf74'], ['t', 'Trasferimento', I.swap, '#5b9bef']];
   const dateIn = `<input type="date" id="xDate" class="xdate" value="${S.d}" aria-label="Data">`;
   const rows = S.t === 't'
     ? txRow('from', 'Da', (n => n ? `${accIcon(n, true)}<span>${esc(n)}</span>` : '<span class="scegli">Scegli</span>')(S.a)) + txRow('to', 'A', (n => n ? `${accIcon(n, true)}<span>${esc(n)}</span>` : '<span class="scegli">Scegli</span>')(S.to)) + txRow('date', 'Data', dLabel(S.d), dateIn)
     : txRow('cat', 'Categoria', S.c ? `${icon(S.c, true)}<span>${esc(S.c)}</span>` : '<span class="scegli">Scegli</span>') + txRow('date', 'Data', dLabel(S.d), dateIn) + txRow('acc', 'Conto', (n => n ? `${accIcon(n, true)}<span>${esc(n)}</span>` : '<span class="scegli">Scegli</span>')(S.a));
   const keys = [['1', ''], ['2', 'ABC'], ['3', 'DEF'], ['4', 'GHI'], ['5', 'JKL'], ['6', 'MNO'], ['7', 'PQRS'], ['8', 'TUV'], ['9', 'WXYZ']];
   el.innerHTML = `<div class="xinner">
-    <div class="xtop"><button type="button" class="ib" id="xClose" aria-label="Chiudi">${SV('M6 6l12 12M18 6L6 18')}</button><b>${S.edit ? 'Modifica transazione' : 'Nuova transazione'}</b><button type="button" class="ib" id="xOk" aria-label="Salva">${SV('M5 12.5l4.5 4.5L19 7')}</button></div>
+    <div class="xtop"><button type="button" class="ib xno" id="xClose" aria-label="Chiudi">${SV('M6 6l12 12M18 6L6 18')}</button><b>${S.edit ? 'Modifica' : { s: 'Nuova spesa', e: 'Nuova entrata', t: 'Trasferimento' }[S.t]}</b><button type="button" class="ib xsi${pronto() ? '' : ' att'}" id="xOk" aria-label="Salva">${SV('M5 12.5l4.5 4.5L19 7')}</button></div>
     <div class="types">${T.map(([k, l, p, c]) => `<button type="button" class="ty" data-t="${k}" aria-pressed="${S.t === k}"><svg viewBox="0 0 24 24" style="stroke:${c}"><path d="${p}"/></svg>${l}</button>`).join('')}</div>
-    <div class="xai"><span>✨</span><input id="xAi" type="text" enterkeyhint="go" autocomplete="off" placeholder="Scrivi o detta: 2,50 Trade Republic pranzo" value="${esc(S.ai || '')}"><button type="button" id="xMic" class="xmic" aria-label="Detta la spesa"><svg viewBox="0 0 24 24"><rect x="9" y="3" width="6" height="11" rx="3"/><path d="M5.5 11a6.5 6.5 0 0 0 13 0M12 17.5V21"/></svg></button><button type="button" id="xAiGo">Compila</button></div>
     <div class="bigamt num" id="xAmt">${fmtAmt(S.cents)}</div>
-    <div class="xrows">${rows}${isSubTx() ? subRow() : txRow('rec', 'Ricorrente', (REC.find(r => r[0] === S.rec) || REC[0])[1])}
+    <div class="xrows">${rows}${isSubTx() ? subRow() : ''}
       ${S.t === 's' && S.c === 'Arturo' ? `<div class="xsc"><span>Tipo</span><div>${ARTURO_SC.map(([k, l]) => `<button type="button" class="xsc-b" data-sc="${k}" aria-pressed="${S.sc === k}">${l}</button>`).join('')}</div></div>` : ''}
-      ${S.t === 's' ? `<button type="button" class="xrow xtog" id="xX" role="switch" aria-checked="${!!S.x}"><span>Spesa straordinaria<small>Non conta in budget e statistiche</small></span><i class="sw-t"></i></button>` : ''}
       <textarea id="xNote" enterkeyhint="done" placeholder="${isSubTx() ? 'Nome dell\'abbonamento (es. Claude, iCloud)' : 'Note'}" rows="1">${esc(S.n || '')}</textarea>
+      ${!(S.more || S.x || S.rec && !isSubTx()) ? `<button type="button" class="xrow xaltro" id="xMore"><span>Altre opzioni</span><span class="xv"><svg viewBox="0 0 24 24"><path d="M6 9l6 6 6-6"/></svg></span></button>` : (isSubTx() ? '' : txRow('rec', 'Ricorrente', (REC.find(r => r[0] === S.rec) || REC[0])[1])) + (S.t !== 's' ? '' : `<button type="button" class="xrow xtog" id="xX" role="switch" aria-checked="${!!S.x}"><span>Spesa straordinaria<small>Non conta in budget e statistiche</small></span><i class="sw-t"></i></button>`)}
       ${S.edit ? `<button type="button" class="xdel" id="xDel">Elimina transazione</button>` : ''}
       <div class="err" id="xErr"></div></div></div>
-    <div class="keypad">${keys.map(([n, l]) => `<button type="button" class="k" data-k="${n}"><b>${n}</b><small>${l}</small></button>`).join('')}<span></span><button type="button" class="k" data-k="0"><b>0</b></button><button type="button" class="k kb" data-k="b" aria-label="Cancella">${SV('M9 6h11v12H9l-6-6zM12 9.5l5 5M17 9.5l-5 5')}</button></div>`;
+    <div class="keypad">${keys.map(([n, l]) => `<button type="button" class="k" data-k="${n}"><b>${n}</b></button>`).join('')}<span></span><button type="button" class="k" data-k="0"><b>0</b></button><button type="button" class="k kb" data-k="b" aria-label="Cancella">${SV('M9 6h11v12H9l-6-6zM12 9.5l5 5M17 9.5l-5 5')}</button></div>`;
   el.querySelectorAll('[data-sub]').forEach(b => b.onclick = ev => { ev.stopPropagation(); S.n = $('xNote').value; S.sub = b.dataset.sub; S.rec = S.sub === 'm' ? 'month' : ''; drawTxe(); });
   el.querySelectorAll('.ty').forEach(b => b.onclick = () => { S.n = $('xNote').value; if (S.t !== b.dataset.t) { S.t = b.dataset.t; S.c = null; subDefault(); if (S.t === 't' && !S.to) S.to = accUsage().find(x => x !== S.a); } drawTxe(); });
   el.querySelectorAll('.k').forEach(b => { b.addEventListener('pointerdown', ev => { ev.preventDefault(); keyIn(b.dataset.k); b.classList.add('pr'); clearTimeout(b._pr); b._pr = setTimeout(() => b.classList.remove('pr'), 120); }); b.onclick = ev => { if (ev.detail === 0) keyIn(b.dataset.k); }; });
-  el.querySelectorAll('.xrow:not(.xtog)').forEach(b => b.onclick = ev => { if (ev.target.id === 'xDate') return; const k = b.dataset.row; S.n = $('xNote').value; if (k === 'date') { const d = $('xDate'); try { d.showPicker(); } catch (e) { d.focus(); d.click(); } return; } S.pick = k; drawTxe(); });
+  el.querySelectorAll('.xrow:not(.xtog):not(.xaltro)').forEach(b => b.onclick = ev => { if (ev.target.id === 'xDate') return; const k = b.dataset.row; S.n = $('xNote').value; if (k === 'date') { const d = $('xDate'); try { d.showPicker(); } catch (e) { d.focus(); d.click(); } return; } S.pick = k; drawTxe(); });
   $('xDate').onchange = () => { if ($('xDate').value) { S.d = $('xDate').value; S.n = $('xNote').value; drawTxe(); } };
   $('xNote').oninput = () => { S.n = $('xNote').value; };
-  $('xAi').oninput = () => { S.ai = $('xAi').value; };
-  $('xAi').onkeydown = ev => { if (ev.key === 'Enter') { ev.preventDefault(); $('xAi').blur(); applySpoken(); } };
-  $('xAiGo').onclick = () => applySpoken();
-  $('xMic').onclick = () => startDictation();
-  $('xAi').onfocus = () => $('txe').classList.add('typing');
-  $('xAi').onblur = () => setTimeout(() => { const t = $('txe'); if (t && document.activeElement !== $('xNote')) t.classList.remove('typing'); }, 80);
   $('xNote').onfocus = () => { const t = $('txe'), n = $('xNote'); t.classList.add('typing'); const top0 = parseFloat(getComputedStyle(t).top) || 36;
     const fit = () => { const vv = window.visualViewport; if (!vv) return; const g = Math.min(top0, 12); t.style.top = (vv.offsetTop + g) + 'px'; t.style.height = Math.max(200, vv.height - g) + 'px'; t.style.bottom = 'auto'; const r = n.getBoundingClientRect(), tr = t.getBoundingClientRect(); if (r.bottom > tr.bottom - 12 || r.top < tr.top + 12) t.scrollTop += r.top - tr.top - tr.height / 2 + r.height / 2; };
     [50, 200, 400, 700].forEach(ms => setTimeout(fit, ms)); if (window.visualViewport) { visualViewport.addEventListener('resize', fit); visualViewport.addEventListener('scroll', fit); n.addEventListener('blur', () => { visualViewport.removeEventListener('resize', fit); visualViewport.removeEventListener('scroll', fit); t.style.top = t.style.height = t.style.bottom = ''; }, { once: true }); } };
   $('xNote').onblur = () => setTimeout(() => { const t = $('txe'); if (t) t.classList.remove('typing'); }, 80);
   $('xClose').onclick = closeTxe;
   document.querySelectorAll('#txe [data-sc]').forEach(b => b.onclick = () => { S.sc = S.sc === b.dataset.sc ? '' : b.dataset.sc; document.querySelectorAll('#txe [data-sc]').forEach(x => x.setAttribute('aria-pressed', String(x.dataset.sc === S.sc))); });
+  if ($('xMore')) $('xMore').onclick = () => { S.n = $('xNote').value; S.more = true; drawTxe(); };
   if ($('xX')) $('xX').onclick = () => { S.x = !S.x; $('xX').setAttribute('aria-checked', String(S.x)); };
   $('xOk').onclick = saveTx;
   if ($('xDel')) $('xDel').onclick = ev => { const b = ev.currentTarget; if (b.dataset.sure !== '1') { b.dataset.sure = '1'; b.textContent = 'Tocca di nuovo per eliminare'; return; } removeTx(S); };
@@ -2168,6 +2126,7 @@ function keyIn(k) {
   if (k === 'b') S.cents = Math.floor(S.cents / 10);
   else if (S.cents < 1e8) S.cents = S.cents * 10 + Number(k);
   $('xAmt').textContent = fmtAmt(S.cents);
+  $('xOk').classList.toggle('att', !pronto());
 }
 document.addEventListener('keydown', ev => {
   if (!S || $('txe').hidden || S.pick || document.activeElement === $('xNote')) return;
@@ -2465,7 +2424,7 @@ $('searchBtn').onclick = () => { searchOpen = !searchOpen; if (!searchOpen) txFi
 $('fab').onclick = () => { if (!db) return toast('Accedi per salvare'); openSheet(null); };
 
 /* ================= aggiornamento automatico ================= */
-const APP_VER = '2026-12-28.1';
+const APP_VER = '2026-12-28.2';
 async function checkUpdate() {
   if (window.claude || location.protocol === 'file:') return;
   try { const r = await fetch(location.pathname + '?v=' + Date.now(), { cache: 'no-store' }); const t = await r.text(); const m = t.match(/const APP_VER = '([^']+)'/);
@@ -2537,7 +2496,7 @@ function loadCache() { if (window.claude) return false; try { const c = JSON.par
 function saveCache() { if (window.claude) return; clearTimeout(saveCache.t); saveCache.t = setTimeout(() => { if (!(ready.h && ready.n && ready.c)) return; try { localStorage.setItem(CKEY, JSON.stringify({ uid: FBUSER ? FBUSER.uid : null, at: Date.now(), HIST, NEWS, CONF })); } catch (e) {} }, 800); }
 function dropCache() { try { localStorage.removeItem(CKEY); } catch (e) {} }
 /* ---------- feedback al tocco: solo sui pulsanti veri, mai sulle righe delle liste (niente effetto mentre scorri) ---------- */
-const TAP_SEL = '.fab,.tab,.btn,.ib,.chip,.pnew,.ty,.eye,.pg-xb,.px-box button,.px-tre button,.px-eye,[data-itab],[data-stab],.r-chip,.r-link,.linkbtn,.sub-btn,.k-btn,.sw-ed,.sw-del,#eyeBtn,.xtop button,.topbar button';
+const TAP_SEL = '.fab,.tab,.btn,.ib,.chip,.pnew,.ty,.eye,.pg-xb,.px-box button,.px-tre button,.px-eye,[data-itab],[data-stab],.r-chip,.r-link,.linkbtn,.sub-btn,.k-btn,.sw-ed,.sw-del,#eyeBtn,.xtop button,.xno,.xsi,.topbar button';
 document.addEventListener('pointerdown', ev => { const b = ev.target.closest && ev.target.closest(TAP_SEL); if (!b || b.disabled) return; const x0 = ev.clientX, y0 = ev.clientY; b.classList.add('tap');
   const off = () => { setTimeout(() => b.classList.remove('tap'), 90); window.removeEventListener('pointerup', off); window.removeEventListener('pointercancel', off); window.removeEventListener('pointermove', mv); window.removeEventListener('scroll', off, true); };
   const mv = e => { if (Math.abs(e.clientX - x0) > 6 || Math.abs(e.clientY - y0) > 6) { b.classList.remove('tap'); off(); } };
