@@ -333,7 +333,6 @@ body { padding-top: env(safe-area-inset-top, 0px) }
       </div>
       <div class="legend">
         <span><i class="sq" style="background: var(--ink)"></i>fatta</span>
-        <span><i class="sq" style="background: var(--ink); opacity: .35"></i>a metà (Salute)</span>
         <span><i class="sq" style="background: var(--empty)"></i>non fatta</span>
       </div>
     </div>
@@ -612,7 +611,6 @@ body { padding-top: env(safe-area-inset-top, 0px) }
     if (k > today) return 'background:var(--future)';
     const p = progress(h, dayOf(k));
     if (p >= 1) return 'background:' + h.color;
-    if (h.kind === 'health' && h.unit !== 'run' && p > 0) return 'background:' + h.color + ';opacity:.35';
     if (days[k] && days[k].fuori) return 'background:repeating-linear-gradient(45deg, rgba(91,192,235,.55) 0 3px, var(--empty) 3px 6px)';
     return 'background:var(--empty)';
   }
