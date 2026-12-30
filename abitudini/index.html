@@ -16,26 +16,26 @@
 <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-auth-compat.js"></script>
 <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore-compat.js"></script>
 <link rel="preconnect" href="https://fonts.googleapis.com">
-<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Archivo:wght@400;500;600;700;800&family=Fredoka:wght@700&display=swap">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Archivo:wght@400;500;600;700;800&family=Fredoka:wght@700&family=DM+Sans:wght@400;500;700;800&display=swap">
 <style>
 /* Layout: colonna da telefono (max 460px) su fondo scuro; blocchi pieni blu/giallo/arancio, anelli spessi con cerchio interno, un colore per abitudine, etichette maiuscole spaziate. Barra Oggi/Storico in basso. */
 :root {
-  --paper: #323236;    /* fondo */
-  --surface: #3E3E43;
-  --line: #4F4F55;
+  --paper: #0d0d0f;    /* fondo: nero profondo (stile Notte) */
+  --surface: #17171b;
+  --line: #26262d;
   --ink: #F4F4F1;
   --dark: #111111;     /* testo su giallo */
-  --muted: #BDBDC2;
-  --soft: #9C9CA3;
-  --track: #55555C;
-  --empty: #4A4A50;
-  --future: #39393E;
-  --blue: #4A86F0;
-  --yellow: #F2C230;
-  --orange: #EE6A3C;
+  --muted: #a9a9b2;
+  --soft: #7d7d86;
+  --track: #26262d;
+  --empty: #1f1f24;
+  --future: #141417;
+  --blue: #0a84ff;
+  --yellow: #ffd60a;
+  --orange: #ff6b3d;
   --ok: #3DBE7A;
   --danger: #F07A6A;
-  --font: 'Archivo', 'Helvetica Neue', Helvetica, Arial, sans-serif;
+  --font: 'DM Sans', 'Archivo', 'Helvetica Neue', Helvetica, Arial, sans-serif;
   color-scheme: dark;
 }
 * { box-sizing: border-box }
@@ -49,8 +49,8 @@ button:focus-visible, input:focus-visible, textarea:focus-visible { outline: 3px
 .label { font-size: 11px; font-weight: 700; letter-spacing: .16em; text-transform: uppercase; color: var(--muted) }
 .top { display: flex; align-items: center; justify-content: space-between; gap: 8px }
 .top h1 { margin: 0; font-size: 40px; font-weight: 800; letter-spacing: -1px; line-height: 1 }
-#dayTitle { font-family: 'Fredoka', 'Archivo', system-ui, sans-serif; font-weight: 700; font-size: 46px; letter-spacing: 0; color: #FFC93C }
-#dayTitle.long { font-size: 32px; white-space: nowrap }
+#dayTitle { font-family: var(--font); font-weight: 700; font-size: 38px; letter-spacing: -.5px; color: var(--ink) }
+#dayTitle.long { font-size: 30px; white-space: nowrap }
 #viewOggi .top > div:first-child { min-width: 0 }
 #viewOggi .navs { flex: none }
 .top h1.center { font-size: 30px; text-align: center; flex: 1 }
@@ -68,22 +68,27 @@ button:focus-visible, input:focus-visible, textarea:focus-visible { outline: 3px
 .wday.sel { color: var(--ink); border-bottom-color: var(--ink) }
 .wday svg { display: block }
 
-.summary { display: flex; align-items: center; gap: 18px; background: var(--surface); border-radius: 22px; padding: 18px }
-.summary svg { display: block }
-.big { font-size: 40px; font-weight: 800; line-height: 1; font-variant-numeric: tabular-nums }
-.big small { font-size: 20px; color: var(--muted); font-weight: 700 }
-.sum-text { display: flex; flex-direction: column; gap: 6px; min-width: 0 }
-.sum-text .lbl { font-size: 14px; font-weight: 600; color: var(--muted) }
-.sum-text .streak { font-size: 13px; font-weight: 600; color: var(--muted) }
-.sum-text .streak b { background: var(--yellow); color: var(--dark); padding: 1px 6px }
+.summary { display: flex; align-items: center; gap: 16px; padding: 4px 0 }
+.summary svg { display: block; flex: none }
+.leg { display: flex; flex-direction: column; gap: 9px; min-width: 0; font-size: 13px; color: var(--muted) }
+.leg div { display: flex; flex-direction: column; line-height: 1.2 }
+.leg i { font-style: normal; font-weight: 600 } .leg i::before { content: '●'; margin-right: 6px; color: var(--c) }
+.leg b { color: var(--ink); font-size: 14px; font-weight: 700; font-variant-numeric: tabular-nums; padding-left: 15px }
+.sumfoot { display: flex; align-items: center; gap: 14px; margin-top: 14px }
+.big { font-size: 34px; font-weight: 800; line-height: 1; font-variant-numeric: tabular-nums }
+.big small { font-size: 18px; color: var(--muted); font-weight: 700 }
+.sumfoot .lbl { font-size: 14px; font-weight: 600; color: var(--ink) }
+.sumfoot .streak { font-size: 12px; font-weight: 500; color: var(--muted); margin-top: 2px }
+.sumfoot .streak b { color: #a6ff00 }
 
-.grid { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 10px }
-.tile { border: 0; background: var(--surface); border-radius: 18px; padding: 14px 6px 12px; display: flex; flex-direction: column; align-items: center; gap: 7px; text-align: center; min-width: 0; transition: transform .12s ease }
-.tile:active { transform: scale(.96) }
-.tile .name { font-size: 14px; font-weight: 700; line-height: 1.15 }
-.tile .val { font-size: 12px; font-weight: 600; color: var(--muted); font-variant-numeric: tabular-nums; overflow-wrap: anywhere }
-.tile:last-child:nth-child(3n+1) { grid-column: 2 }
-.tile.open { outline: 2px solid var(--ink); outline-offset: -2px }
+.grid { display: flex; flex-direction: column }
+.tile { border: 0; border-bottom: 1px solid var(--line); background: transparent; padding: 12px 2px; display: flex; align-items: center; gap: 12px; text-align: left; min-width: 0; width: 100% }
+.tile:active { background: var(--surface) }
+.tile .ic { width: 32px; height: 32px; border-radius: 50%; background: var(--empty); display: grid; place-items: center; flex: none; color: #0b0b0d }
+.tile .ic svg { display: block }
+.tile .name { font-size: 16px; font-weight: 500; flex: 1; min-width: 0 }
+.tile .val { font-size: 13px; font-weight: 500; color: var(--muted); font-variant-numeric: tabular-nums; text-align: right }
+.tile.open { background: var(--surface); border-radius: 12px }
 
 .legend { display: flex; gap: 14px; justify-content: center; font-size: 12px; font-weight: 600; color: var(--muted); flex-wrap: wrap; text-align: center }
 .legend span { display: inline-flex; align-items: center; gap: 6px }
@@ -158,7 +163,7 @@ textarea { min-height: 70px; resize: vertical; font-size: 14px; font-weight: 500
 .fgoal .fgl span { font-size: 11px; font-weight: 800; letter-spacing: .16em; text-transform: uppercase; color: var(--ink) }
 .fgoal .fgl small { font-size: 12px; font-weight: 600; color: var(--muted); font-variant-numeric: tabular-nums }
 .fgoal b { font-size: 34px; font-weight: 800; line-height: 1; font-variant-numeric: tabular-nums; color: var(--ink) }
-.fgoal b.ok { color: #FFC93C }
+.fgoal b.ok { color: #a6ff00 }
 .fgoal .fbar { height: 8px; background: var(--track); overflow: hidden }
 .fgoal .fbar i { display: block; height: 100% }
 .fblocks { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 8px; align-items: end }
@@ -166,8 +171,8 @@ textarea { min-height: 70px; resize: vertical; font-size: 14px; font-weight: 500
 .fblk b { font-size: 26px; font-weight: 800; line-height: 1; font-variant-numeric: tabular-nums; overflow-wrap: anywhere }
 .fblk span { font-size: 11px; font-weight: 800; letter-spacing: .14em; text-transform: uppercase }
 .fblk small { font-size: 11px; font-weight: 600; line-height: 1.3; opacity: .9 }
-.fblk.blue { background: #4A86F0; color: #FFFFFF }
-.fblk.orange { background: #EE6A3C; color: #FFFFFF }
+.fblk.blue { background: #0a84ff; color: #FFFFFF }
+.fblk.orange { background: #ff6b3d; color: #FFFFFF }
 .fblk.yellow { background: #F4F4F1; color: #111111 }
 .fblk.yellow.neg b, .fblk.yellow.neg span { color: #1F8A4C }
 .fblk.yellow.pos b, .fblk.yellow.pos span { color: #D62F2F }
@@ -178,8 +183,8 @@ textarea { min-height: 70px; resize: vertical; font-size: 14px; font-weight: 500
 .fsport .fsl { font-size: 11px; font-weight: 800; letter-spacing: .14em; text-transform: uppercase }
 .fsport b { font-size: 30px; font-weight: 800; line-height: 1 }
 .fsport small { font-size: 12px; font-weight: 600 }
-.fsport.on-gym { background: #4A86F0; border-color: #4A86F0; color: #FFFFFF }
-.fsport.on-run { background: #EE6A3C; border-color: #EE6A3C; color: #FFFFFF }
+.fsport.on-gym { background: #5e5ce6; border-color: #5e5ce6; color: #FFFFFF }
+.fsport.on-run { background: #30d158; border-color: #30d158; color: #0b0b0d }
 .fchart svg { display: block; width: 100%; height: auto }
 .flegend { display: flex; justify-content: space-between; gap: 10px; flex-wrap: wrap; font-size: 12px; font-weight: 600; color: var(--muted) }
 .flegend span { display: inline-flex; align-items: center; gap: 6px }
@@ -231,8 +236,8 @@ textarea { min-height: 70px; resize: vertical; font-size: 14px; font-weight: 500
 .tabbar button { border: 0; background: transparent; color: var(--soft); display: flex; flex-direction: column; align-items: center; gap: 3px; font-size: 11px; font-weight: 800; letter-spacing: .14em; text-transform: uppercase; min-height: 50px; justify-content: center }
 .tabbar button[aria-pressed="true"] { color: var(--ink) }
 .tabbar button svg { display: block }
-.tabbar button[aria-pressed="true"] svg { color: #FFC93C }
-.tabbar button[aria-pressed="true"]::after { content: ''; width: 18px; height: 4px; background: var(--blue) }
+.tabbar button[aria-pressed="true"] svg { color: #a6ff00 }
+.tabbar button[aria-pressed="true"]::after { content: ''; width: 18px; height: 4px; background: #a6ff00; border-radius: 2px }
 @media (prefers-reduced-motion: reduce) { .tile { transition: none } }
 
 /* PWA: margine per la barra di stato e schermata di accesso */
@@ -273,11 +278,11 @@ body { padding-top: env(safe-area-inset-top, 0px) }
       <div class="label" id="sumLbl">Riepilogo · oggi</div>
       <div class="summary">
         <div id="bigRing"></div>
-        <div class="sum-text">
-          <div class="big" id="bigNum">0<small>/10</small></div>
-          <div class="lbl" id="bigLbl">abitudini completate</div>
-          <div class="streak" id="streak"></div>
-        </div>
+        <div class="leg" id="sumLeg"></div>
+      </div>
+      <div class="sumfoot">
+        <div class="big" id="bigNum">0<small>/7</small></div>
+        <div><div class="lbl" id="bigLbl">abitudini completate</div><div class="streak" id="streak"></div></div>
       </div>
     </section>
 
@@ -403,9 +408,9 @@ body { padding-top: env(safe-area-inset-top, 0px) }
         <div class="label" style="margin-bottom: 12px">Calorie degli ultimi 7 giorni</div>
             <div class="fchart" id="fChart"></div>
       <div class="flegend" style="margin-top: 10px">
-        <span><i class="sq" style="background: #4A86F0"></i>Basale</span>
-        <span><i class="sq" style="background: #EE6A3C"></i>Attive</span>
-        <span><i class="sq" style="background: #F2C230; height: 4px"></i>Mangiate</span>
+        <span><i class="sq" style="background: #0a84ff"></i>Basale</span>
+        <span><i class="sq" style="background: #ff6b3d"></i>Attive</span>
+        <span><i class="sq" style="background: #ffd60a; height: 4px"></i>Mangiate</span>
       </div>
       </section>
 
@@ -454,19 +459,19 @@ body { padding-top: env(safe-area-inset-top, 0px) }
 
 <script>
 (function () {
-  const YELLOW = '#F2C230', TRACK = '#55555C';
-  const RING_TODO = '#E6E6E6', RING_DONE = '#2E8B57';   // anelli: in corso (bianco) / fatto (verde mare)
+  const YELLOW = '#F2C230', TRACK = '#26262d';
+  const RING_TODO = '#E6E6E6', RING_DONE = '#a6ff00';   // anelli: in corso (bianco) / fatto (lime neon)
   const ringColor = (frac) => frac >= 1 ? RING_DONE : RING_TODO;
   const HABITS = [
-    { id: 'passi', name: 'Passi', kind: 'health', goal: 8000, unit: 'passi', color: '#4A86F0' },
-    { id: 'kcal', name: 'Calorie bruciate', kind: 'health', goal: 500, unit: 'kcal', color: '#EE6A3C' },
-    { id: 'allenamento', name: 'Allenamento', kind: 'health', goal: 30, unit: 'min', color: '#F2C230' },
-    { id: 'sonno', name: 'Sonno', kind: 'health', goal: 445, unit: 'sleep', color: '#9B7CF2' },
-    { id: 'nosgarri', name: 'No sgarri', kind: 'manual', color: '#B6D43A' },
-    { id: 'corsa', name: 'Corsa', kind: 'health', goal: 1, unit: 'run', color: '#2EC4B6', oggi: false },
-    { id: 'palestra', name: 'Palestra', kind: 'health', goal: 1, unit: 'run', color: '#D9915B', oggi: false },
-    { id: 'lettura', name: 'Lettura', kind: 'manual', color: '#3DBE7A' },
-    { id: 'not', name: 'Not', kind: 'manual', color: '#E5484D' }
+    { id: 'passi', name: 'Passi', kind: 'health', goal: 8000, unit: 'passi', color: '#ff2d55' },
+    { id: 'kcal', name: 'Calorie bruciate', kind: 'health', goal: 500, unit: 'kcal', color: '#a6ff00' },
+    { id: 'allenamento', name: 'Allenamento', kind: 'health', goal: 30, unit: 'min', color: '#00e5ff' },
+    { id: 'sonno', name: 'Sonno', kind: 'health', goal: 445, unit: 'sleep', color: '#bf5af2' },
+    { id: 'nosgarri', name: 'No sgarri', kind: 'manual', color: '#ffd60a' },
+    { id: 'corsa', name: 'Corsa', kind: 'health', goal: 1, unit: 'run', color: '#30d158', oggi: false },
+    { id: 'palestra', name: 'Palestra', kind: 'health', goal: 1, unit: 'run', color: '#5e5ce6', oggi: false },
+    { id: 'lettura', name: 'Lettura', kind: 'manual', color: '#ff9f0a' },
+    { id: 'not', name: 'Not', kind: 'manual', color: '#64d2ff' }
   ];
   const OGGI = HABITS.filter((h) => h.oggi !== false);   // corsa e palestra solo nello storico
   const STREAK_MIN = 5;
@@ -583,7 +588,16 @@ body { padding-top: env(safe-area-inset-top, 0px) }
     $('week').innerHTML = w;
 
     const done = doneCount(d);
-    $('bigRing').innerHTML = ring(96, done / OGGI.length, '#FFC93C', done === OGGI.length);
+    // anelli concentrici al neon per i dati di Salute (stile Notte)
+    const HL = OGGI.filter((h) => h.kind === 'health');
+    let cs = '<svg width="132" height="132" viewBox="0 0 150 150" aria-hidden="true">';
+    HL.forEach((h, i) => {
+      const r = 66 - i * 15, c = 2 * Math.PI * r, f = Math.min(progress(h, d), 1);
+      cs += '<circle cx="75" cy="75" r="' + r + '" fill="none" stroke="' + h.color + '33" stroke-width="12"/>';
+      if (f > 0) cs += '<circle cx="75" cy="75" r="' + r + '" fill="none" stroke="' + h.color + '" stroke-width="12" stroke-linecap="round" stroke-dasharray="' + (c * f).toFixed(1) + ' ' + c.toFixed(1) + '" transform="rotate(-90 75 75)"/>';
+    });
+    $('bigRing').innerHTML = cs + '</svg>';
+    $('sumLeg').innerHTML = HL.map((h) => '<div style="--c:' + h.color + '"><i>' + (h.id === 'kcal' ? 'Calorie' : h.name) + '</i><b>' + valueText(h, d) + '</b></div>').join('');
     $('bigNum').innerHTML = done + '<small>/' + OGGI.length + '</small>';
     $('bigLbl').textContent = (done === 1 ? 'abitudine completata' : 'abitudini completate') + (isToday ? ' oggi' : '');
     const s = streak();
@@ -595,8 +609,10 @@ body { padding-top: env(safe-area-inset-top, 0px) }
     renderOggiPeso();
     $('grid').innerHTML = OGGI.map((h) => {
       const p = progress(h, d), color = ringColor(p);
+      const icon = p >= 1 ? '<span class="ic" style="background:' + h.color + '"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3.4" stroke-linecap="round" stroke-linejoin="round"><polyline points="5 12.5 10 17 19 7.5"/></svg></span>'
+        : '<span class="ic">' + (h.kind === 'health' && p > 0 ? ring(32, p, h.color, false) : '') + '</span>';
       return '<button class="tile' + (editing === h.id ? ' open' : '') + '" data-h="' + h.id + '" aria-pressed="' + (h.kind === 'manual' ? String(p >= 1) : 'false') + '">' +
-        ring(64, p, color, p >= 1) +
+        icon +
         '<span class="name">' + h.name + '</span><span class="val">' + valueText(h, d) + '</span></button>';
     }).join('');
   }
@@ -604,7 +620,7 @@ body { padding-top: env(safe-area-inset-top, 0px) }
   // ---------- STORICO ----------
   function cellStyle(h, k, today) {
     // corsa e palestra: bordo spesso del loro colore, così risaltano
-    if (h.id === 'corsa' || h.id === 'palestra') return cellBase(h, k, today) + ';box-shadow:inset 0 0 0 1.5px ' + h.color + 'AA';
+    if (h.id === 'corsa' || h.id === 'palestra') return cellBase(h, k, today) + ';box-shadow:inset 0 0 0 1.5px ' + h.color + '77';
     return cellBase(h, k, today);
   }
   function cellBase(h, k, today) {
@@ -733,7 +749,7 @@ body { padding-top: env(safe-area-inset-top, 0px) }
       passi: s.passi != null ? Number(s.passi) : null, allen: s.allenamento != null ? Number(s.allenamento) : null,
       corsa: Number(s.corsa) >= 1 || (corsaKm || 0) > 0, corsaKm, palestra: Number(s.palestra) >= 1, has: !!days[k] };
   }
-  const F_BLUE = '#4A86F0', F_ORANGE = '#EE6A3C', F_YELLOW = '#F2C230', F_INK = '#F4F4F1', F_TRACK = '#4A4A50';
+  const F_BLUE = '#0a84ff', F_ORANGE = '#ff6b3d', F_YELLOW = '#ffd60a', F_INK = '#F4F4F1', F_TRACK = '#26262d';
   // anello stile "goal": arco spesso, traccia sottile, cerchio interno, percentuale grande
   function goalRing(frac, color, label) {
     const S = 116, h = S / 2, sw = 14, r = h - sw / 2 - 2, c = 2 * Math.PI * r, r2 = r - sw / 2 - 6;
